@@ -1,0 +1,34 @@
+---
+/**
+ * A greeting, word by word, before the homepage settles in. Plays once per
+ * visit, and any click or key skips it. The head script in Layout.astro
+ * decides whether it runs.
+ */
+const words = ["Hi,", "I'm", "Rohan."]
+---
+
+<div class="intro" aria-hidden="true">
+  <p>
+    {words.map((word, i) => <span style={`--i: ${i}`}>{word} </span>)}
+  </p>
+</div>
+
+<script is:inline>
+  ;(() => {
+    const root = document.documentElement
+    if (root.dataset.intro !== "run") return
+    const events = ["pointerdown", "keydown"]
+    const finish = () => {
+      clearTimeout(timer)
+      for (const type of events) removeEventListener(type, skip, true)
+      root.dataset.intro = "done"
+    }
+    // Skipping shouldn't also play a string or start the game.
+    const skip = (event) => {
+      event.stopImmediatePropagation()
+      finish()
+    }
+    const timer = setTimeout(finish, 1700)
+    for (const type of events) addEventListener(type, skip, true)
+  })()
+</script>

@@ -446,6 +446,42 @@
   }
 }
 
+/* ---- Greeting ----------------------------------------------------------- */
+.intro {
+  display: none;
+}
+:root[data-intro="run"] {
+  overflow: hidden;
+}
+:root[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--color-sheet);
+}
+:root[data-intro="done"] .intro {
+  pointer-events: none;
+  animation: intro-out 320ms ease forwards;
+}
+.intro span {
+  white-space: pre;
+  animation: intro-word 420ms ease-out calc(200ms + var(--i) * 200ms) backwards;
+}
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* ---- Motion ------------------------------------------------------------- */
 @view-transition {
   navigation: auto;
@@ -470,6 +506,9 @@
     .enter > :nth-child(n + 4) {
       animation-delay: 180ms;
     }
+  }
+  :root[data-intro="run"] .enter > * {
+    animation-play-state: paused;
   }
   @keyframes settle {
     from {
