@@ -8,26 +8,26 @@ import { colors } from "@/lib/pixels"
  */
 const greeting = "Hi, I'm Rohan."
 
-/** Same size as the falling pixels, in px. */
-const CELL = 4
+/** In px. Makes the small letters as tall as those in the site's text. */
+const CELL = 2
 const START = 300
 const PER_LETTER = 90
 const HOLD = 750
 
 const letters: Record<string, string[]> = {
-  H: ["x...x", "x...x", "x...x", "xxxxx", "x...x", "x...x", "x...x"],
-  i: ["x", ".", "x", "x", "x", "x", "x"],
-  ",": ["..", "..", "..", "..", "..", ".x", ".x", "x."],
-  " ": ["..."],
-  I: ["xxx", ".x.", ".x.", ".x.", ".x.", ".x.", "xxx"],
+  H: ["x..x", "x..x", "xxxx", "x..x", "x..x", "x..x"],
+  i: ["x", ".", "x", "x", "x", "x"],
+  ",": ["..", "..", "..", "..", ".x", ".x", "x."],
+  " ": [".."],
+  I: ["x", "x", "x", "x", "x", "x"],
   "'": ["x", "x"],
-  m: [".....", ".....", "xx.x.", "x.x.x", "x.x.x", "x.x.x", "x.x.x"],
-  R: ["xxxx.", "x...x", "x...x", "xxxx.", "x.x..", "x..x.", "x...x"],
-  o: [".....", ".....", ".xxx.", "x...x", "x...x", "x...x", ".xxx."],
-  h: ["x....", "x....", "x.xx.", "xx..x", "x...x", "x...x", "x...x"],
-  a: [".....", ".....", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx"],
-  n: [".....", ".....", "x.xx.", "xx..x", "x...x", "x...x", "x...x"],
-  ".": [".", ".", ".", ".", ".", ".", "x"],
+  m: [".....", ".....", "xxxx.", "x.x.x", "x.x.x", "x.x.x"],
+  R: ["xxx.", "x..x", "x..x", "xxx.", "x.x.", "x..x"],
+  o: ["....", "....", ".xx.", "x..x", "x..x", ".xx."],
+  h: ["x...", "x...", "xxx.", "x..x", "x..x", "x..x"],
+  a: ["....", "....", ".xxx", "x..x", "x..x", ".xxx"],
+  n: ["....", "....", "xxx.", "x..x", "x..x", "x..x"],
+  ".": [".", ".", ".", ".", ".", "x"],
 }
 
 /** Scattered, but the same on every build. */
@@ -44,7 +44,7 @@ const typed = [...greeting].map((letter, i) => {
   return { rows, left, end: width, at: START + i * PER_LETTER }
 })
 // Room for the cursor after the last letter.
-width += 4
+width += 3
 
 const hues = [colors.b, colors.r, colors.o, colors.y]
 const pixels = typed.flatMap(({ rows, left, at }) =>
@@ -80,8 +80,8 @@ const duration = START + typed.length * PER_LETTER + HOLD
 <div class="intro" aria-hidden="true">
   <svg
     width={width * CELL}
-    height={8 * CELL}
-    viewBox={`0 0 ${width} 8`}
+    height={7 * CELL}
+    viewBox={`0 0 ${width} 7`}
     shape-rendering="crispEdges"
   >
     {
@@ -102,8 +102,8 @@ const duration = START + typed.length * PER_LETTER + HOLD
           class="intro-cursor"
           x={x}
           y="0"
-          width="3"
-          height="7"
+          width="2"
+          height="6"
           style={`--at: ${at}ms; --time: ${time}ms`}
         />
       ))
