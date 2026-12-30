@@ -4,17 +4,18 @@ import DesignList from "@/components/DesignList.astro"
 import EntryList from "@/components/EntryList.astro"
 import Pendulums from "@/components/lab/Pendulums.astro"
 import Reeds from "@/components/lab/Reeds.astro"
+import Recorder from "@/components/lab/Recorder.astro"
 import Ripple from "@/components/lab/Ripple.astro"
 import Ruler from "@/components/lab/Ruler.astro"
 import Strings from "@/components/lab/Strings.astro"
-import { projects } from "@/data/projects"
-import { getDesigns } from "@/lib/content"
+import { getCode, getDesigns } from "@/lib/content"
 
 const designs = await getDesigns()
-const code = projects.map((project) => ({
-  title: project.title,
-  meta: project.kind,
-  href: project.href,
+const code = (await getCode()).map((project) => ({
+  title: project.data.title,
+  meta: project.data.kind,
+  href: `/projects/${project.id}`,
+  image: project.data.thumbnail,
 }))
 
 const tabs = [
@@ -55,8 +56,13 @@ const tabs = [
         <div class="stage h-[260px]"><Strings /></div>
         <p class="mt-4 flex justify-between gap-4">
           <span>Strings</span>
-          <span class="text-faint">Run across them</span>
+          <span class="text-faint"
+            >Run across them<span class="pointer-coarse:hidden"
+              >, or press A to L</span
+            ></span
+          >
         </p>
+        <Recorder />
       </li>
       <li>
         <div class="stage h-[260px]"><Ripple /></div>

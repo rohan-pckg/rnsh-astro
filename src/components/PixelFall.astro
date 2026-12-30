@@ -88,7 +88,9 @@
         Math.max(1, Math.round((rect.height - trim) / CELL))
       )
     const main = content.querySelector("main")!
-    for (const image of main.querySelectorAll("img")) {
+    for (const image of main.querySelectorAll<HTMLImageElement>(
+      "img:not(.preview)"
+    )) {
       const rect = image.getBoundingClientRect()
       if (image.complete && image.naturalWidth)
         pen.drawImage(

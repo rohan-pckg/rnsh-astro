@@ -5,6 +5,8 @@ export interface Props {
     /** A few quiet words on the right: what it is, or when. */
     meta: string
     href: string
+    /** Shown beside the list while pointing, where there is room. */
+    image?: string
   }[]
 }
 
@@ -14,7 +16,7 @@ const { items } = Astro.props
 <ul class="focus-list">
   {
     items.map((item) => (
-      <li>
+      <li class="relative">
         <a
           href={item.href}
           class="link-row flex items-baseline justify-between gap-6 py-2.5"
@@ -24,6 +26,15 @@ const { items } = Astro.props
           </span>
           <span class="shrink-0 text-faint">{item.meta}</span>
         </a>
+        {item.image && (
+          <img
+            src={item.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="preview"
+          />
+        )}
       </li>
     ))
   }

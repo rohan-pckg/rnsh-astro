@@ -1,0 +1,23 @@
+---
+title: "Eline"
+kind: "Group chat"
+summary: "A group chat app with rooms, built with Elixir and Phoenix."
+date: 2026-04-09
+order: 3
+---
+
+Eline is a group chat app. People make rooms, ask to join them, and talk in real time.
+
+## Asking to come in
+
+Everyone can see which rooms exist, but only members can read them. Joining sends a request to whoever made the room, who can accept or decline it. The answer arrives straight away, without reloading the page.
+
+Whoever makes a room becomes its admin in the same step. If either part fails, neither happens, so there is never a room with nobody in charge.
+
+## Who is here
+
+Each room shows who is online and who is typing. Your own typing is never sent back to you, because nobody needs to be told that they are typing.
+
+## How it is built
+
+The server is Elixir and Phoenix, which keeps a connection open to everyone in a room and passes messages along as they arrive. Messages are saved in Postgres. The app people see is built with Next.js.

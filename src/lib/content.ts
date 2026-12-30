@@ -11,6 +11,21 @@ export const getWriting = async () =>
 export const getDesigns = async () =>
   (await getCollection("design", (item) => !item.data.draft)).sort(newestFirst)
 
+export const getCode = async () =>
+  (await getCollection("code", (item) => !item.data.draft)).sort(
+    (a, b) => a.data.order - b.data.order
+  )
+
+/** The entry below this one in its list, for the end of a page. */
+export const nextAfter = (
+  entries: { id: string; data: { title: string } }[],
+  index: number,
+  folder: string
+) => {
+  const next = entries[index + 1]
+  return next && { title: next.data.title, href: `${folder}/${next.id}` }
+}
+
 /** Asks Cloudinary for a compressed copy at the given width. */
 export const sized = (url: string, width: number) =>
   url.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${width}/`)

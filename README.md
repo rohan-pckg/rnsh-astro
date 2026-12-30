@@ -9,14 +9,14 @@ pnpm dev
 
 ## Pages
 
-| URL                | File                              | Content comes from                                                                                          |
-| ------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `/`                | `src/pages/index.astro`           | tagline, projects and writing                                                                               |
-| `/writing`         | `src/pages/writing/index.astro`   | `src/content/writing/`                                                                                      |
-| `/writing/<slug>`  | `src/pages/writing/[slug].astro`  | one file in `src/content/writing/`                                                                          |
-| `/projects/<slug>` | `src/pages/projects/[slug].astro` | one file in `src/content/design/`                                                                           |
-| `/about`           | `src/pages/about.astro`           | `src/data/career.ts`                                                                                        |
-| `/lab`             | `src/pages/lab.astro`             | Experiments from `src/components/lab/`, Code from `src/data/projects.ts`, Design from `src/content/design/` |
+| URL                | File                              | Content comes from                                                                                       |
+| ------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                | `src/pages/index.astro`           | tagline, projects and writing                                                                            |
+| `/writing`         | `src/pages/writing/index.astro`   | `src/content/writing/`                                                                                   |
+| `/writing/<slug>`  | `src/pages/writing/[slug].astro`  | one file in `src/content/writing/`                                                                       |
+| `/projects/<slug>` | `src/pages/projects/[slug].astro` | one file in `src/content/design/` or `src/content/code/`                                                 |
+| `/about`           | `src/pages/about.astro`           | `src/data/career.ts`                                                                                     |
+| `/lab`             | `src/pages/lab.astro`             | Experiments from `src/components/lab/`, Code from `src/content/code/`, Design from `src/content/design/` |
 
 Name and contact links live in `src/data/site.ts`.
 Set `draft: true` in a post or design file to keep it off the site.

@@ -7,20 +7,27 @@ import PixelFall from "@/components/PixelFall.astro"
 import Strings from "@/components/lab/Strings.astro"
 import Button from "@/components/ui/Button.astro"
 import Controls from "@/components/ui/Controls.astro"
-import { projects } from "@/data/projects"
 import { contacts, site } from "@/data/site"
-import { formatMonth, getDesigns, getWriting } from "@/lib/content"
+import {
+  formatMonth,
+  getCode,
+  getDesigns,
+  getWriting,
+  sized,
+} from "@/lib/content"
 
 const designs = (await getDesigns()).map((design) => ({
   title: design.data.title,
   meta: design.data.kind,
   href: `/projects/${design.id}`,
+  image: sized(design.data.thumbnail, 560),
 }))
 
-const code = projects.map((project) => ({
-  title: project.title,
-  meta: project.kind,
-  href: project.href,
+const code = (await getCode()).map((project) => ({
+  title: project.data.title,
+  meta: project.data.kind,
+  href: `/projects/${project.id}`,
+  image: project.data.thumbnail,
 }))
 
 const writing = (await getWriting()).slice(0, 3).map((post) => ({
@@ -40,7 +47,10 @@ const paths = {
     (await getWriting()).map(({ id }) => [id, `/writing/${id}`])
   ),
   ...Object.fromEntries(
-    (await getDesigns()).map(({ id }) => [id, `/projects/${id}`])
+    [...(await getDesigns()), ...(await getCode())].map(({ id }) => [
+      id,
+      `/projects/${id}`,
+    ])
   ),
 }
 ---
@@ -63,7 +73,9 @@ const paths = {
     />
     <Controls />
   </div>
-  <h1 class="sr-only">{site.name}</h1>
+  <h1 class="mb-4 text-muted">
+    <span class="font-medium text-ink">{site.name}</span>, {site.role}
+  </h1>
   <p class="max-w-[46ch] text-pretty">{site.tagline}</p>
   <div class="mt-8 flex flex-wrap gap-4">
     <Button

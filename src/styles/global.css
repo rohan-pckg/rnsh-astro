@@ -330,6 +330,37 @@
     color: var(--color-ink);
   }
 
+  .article-title {
+    view-transition-name: title;
+  }
+
+  .preview {
+    display: none;
+  }
+  @media (hover: hover) and (width >= 76rem) {
+    .preview {
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 32px);
+      display: block;
+      width: 260px;
+      aspect-ratio: 16 / 10;
+      background: var(--color-desk);
+      object-fit: cover;
+      object-position: top;
+      opacity: 0;
+      transform: translate(-8px, -50%);
+      transition:
+        opacity 180ms ease,
+        transform 300ms var(--ease-paper);
+      pointer-events: none;
+    }
+    li:hover > .preview {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
   /* Point at one item and the others step back. */
   .focus-list > li {
     transition: opacity 200ms ease;
@@ -487,6 +518,10 @@
     }
   }
 
+  ::view-transition-group(title) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-paper);
+  }
   ::view-transition-old(root) {
     animation-duration: 140ms;
   }

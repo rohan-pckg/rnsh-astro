@@ -59,6 +59,34 @@ const isHome = Astro.url.pathname === "/"
         theme = "dark"
       if (theme === "dark") document.documentElement.dataset.theme = "dark"
     </script>
+    {/* Hold the first paint until the lists are there to animate from. */}
+    <link rel="expect" href="#main" blocking="render" />
+    <script is:inline>
+      // A title in a list and the title of its page are one thing, so it
+      // glides between the two. The page's own title is named in the CSS.
+      const nameTitle = (transition, url) => {
+        if (!transition || !url) return
+        const clean = (path) => path.replace(/\/$/, "")
+        const path = clean(new URL(url).pathname)
+        const title = [...document.querySelectorAll("a.link-row")]
+          .find((row) => clean(row.pathname) === path && row.offsetParent)
+          ?.querySelector(".link")
+        if (!title) return
+        title.style.viewTransitionName = "title"
+        const reset = () => (title.style.viewTransitionName = "")
+        transition.ready.catch(() => {})
+        transition.finished.then(reset, reset)
+      }
+      addEventListener("pageswap", (event) =>
+        nameTitle(event.viewTransition, event.activation?.entry?.url)
+      )
+      addEventListener("pagereveal", (event) =>
+        nameTitle(
+          event.viewTransition,
+          window.navigation?.activation?.from?.url
+        )
+      )
+    </script>
     <slot name="head" />
   </head>
   <body class="font-sans">

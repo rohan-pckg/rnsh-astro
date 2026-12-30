@@ -1,6 +1,6 @@
 export const site = {
   name: "Rohan Singh",
-  role: "Engineer & Hobbyist Designer",
+  role: "engineer and designer in Mumbai",
   tagline:
     "I design and build software that is simple to use, thoughtful in detail, and built to last.",
   resume:

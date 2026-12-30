@@ -7,13 +7,14 @@ import { formatDate } from "@/lib/content"
 export interface Props {
   title: string
   description: string
-  date: Date
+  date?: Date
   /** Shown as a tag, for projects. */
   kind?: string
   back: { label: string; href: string }
+  next?: { title: string; href: string }
 }
 
-const { title, description, date, kind, back } = Astro.props
+const { title, description, date, kind, back, next } = Astro.props
 ---
 
 <Layout
@@ -22,10 +23,14 @@ const { title, description, date, kind, back } = Astro.props
   back={{ label: "Go back", href: back.href }}
 >
   <header class="mb-10">
-    <h1 class="font-medium">{title}</h1>
-    <time datetime={date.toISOString()} class="block text-faint">
-      {formatDate(date)}
-    </time>
+    <h1 class="article-title w-fit font-medium">{title}</h1>
+    {
+      date && (
+        <time datetime={date.toISOString()} class="block text-faint">
+          {formatDate(date)}
+        </time>
+      )
+    }
     {
       kind && (
         <p class="mt-4">
@@ -37,7 +42,27 @@ const { title, description, date, kind, back } = Astro.props
   <article class="prose">
     <slot />
   </article>
-  <p class="mt-14">
+  {
+    Astro.slots.has("actions") && (
+      <div class="mt-14 flex flex-wrap gap-3">
+        <slot name="actions" />
+      </div>
+    )
+  }
+  <nav
+    class="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-4"
+    aria-label="More"
+  >
     <Button href={back.href}>{back.label}</Button>
-  </p>
+    {
+      next && (
+        <p class="text-faint">
+          Next{" "}
+          <a href={next.href} class="link ml-2 text-ink">
+            {next.title}
+          </a>
+        </p>
+      )
+    }
+  </nav>
 </Layout>

@@ -1,0 +1,34 @@
+---
+title: "Grain"
+kind: "Image editor"
+summary: "An image editor in the browser that makes modern photos look like they came off old machines."
+date: 2026-08-03
+order: 1
+thumbnail: "/projects/grain-game-boy.webp"
+live: "https://grain-five-kappa.vercel.app/"
+repo: "https://github.com/rohan-pckg/grain"
+---
+
+Grain is an image editor that runs in the browser. Open a photo, pick a look, and it comes out as if it had been taken on an old machine.
+
+![Grain's editor with a photo of a cat turned into Game Boy greens](/projects/grain-game-boy.webp)
+
+## A look is a list
+
+There are no one-off filters. Every look is a short list of small effects, run in order: make the pixels bigger, cut the colours down to a palette, dither what is left.
+
+The Game Boy Camera look and the Macintosh look use the same three effects with different settings. Any step can be switched off, moved or adjusted afterwards, so a preset is a starting point.
+
+![The same photo in black and white with the Macintosh Classic preset](/projects/grain-macintosh.webp)
+
+## Few colours, soft edges
+
+Swapping every pixel for the nearest colour in a small palette leaves hard bands. Dithering passes each pixel's leftover error on to its neighbours, so a handful of colours can still suggest a gradient. Grain uses the Floyd–Steinberg method, with a strength control.
+
+## Keeping it quick
+
+Zooming and panning move the finished picture and never recalculate it. Undo treats a whole preset as one step, so trying a look and going back is a single click.
+
+Grain is still in progress. Layers and some of the presets are not finished yet.
+
+Built with Next.js, React and TypeScript.

@@ -26,4 +26,22 @@ const design = defineCollection({
   }),
 })
 
-export const collections = { writing, design }
+/** Code projects. Listed on /lab#code, opened at /projects/<file name>. */
+const code = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/code" }),
+  schema: z.object({
+    title: z.string(),
+    /** Two or three words for lists. */
+    kind: z.string(),
+    summary: z.string(),
+    /** Lowest first. */
+    order: z.number(),
+    date: z.date().optional(),
+    thumbnail: z.string().optional(),
+    live: z.string().optional(),
+    repo: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+})
+
+export const collections = { writing, design, code }
