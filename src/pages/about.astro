@@ -1,13 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro"
-import { lifeEntries, workRoles } from "@/data/career"
 import Button from "@/components/ui/Button.astro"
 import { contacts, site } from "@/data/site"
-
-const period = (start: number, end: number | null) => {
-  if (end === null) return `${start} to now`
-  return start === end ? String(start) : `${start} to ${end}`
-}
 ---
 
 <Layout title="About" description={`About ${site.name}, ${site.role}.`}>
@@ -37,39 +31,4 @@ const period = (start: number, end: number | null) => {
     }
     <li><Button href={site.resume}>Resume</Button></li>
   </ul>
-
-  <section class="mt-28" aria-labelledby="work-heading">
-    <h2 id="work-heading" class="mb-3.5 text-muted">Work</h2>
-    <ul class="focus-list">
-      {
-        workRoles.map((role) => (
-          <li class="py-3.5 sm:grid sm:grid-cols-[120px_1fr]">
-            <span class="text-faint">
-              {period(role.startYear, role.endYear)}
-            </span>
-            <div>
-              <h3>
-                {role.title} <span class="text-muted">{role.company}</span>
-              </h3>
-              <p class="text-pretty text-muted">{role.blurb}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="mt-28" aria-labelledby="life-heading">
-    <h2 id="life-heading" class="mb-3.5 text-muted">Life</h2>
-    <ul class="focus-list">
-      {
-        lifeEntries.map((entry) => (
-          <li class="py-3.5 sm:grid sm:grid-cols-[120px_1fr]">
-            <h3 class="text-faint">{entry.period}</h3>
-            <p class="text-pretty">{entry.short}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 </Layout>

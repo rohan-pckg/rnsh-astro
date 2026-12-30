@@ -15,7 +15,7 @@ pnpm dev
 | `/writing`         | `src/pages/writing/index.astro`   | `src/content/writing/`                                                                                   |
 | `/writing/<slug>`  | `src/pages/writing/[slug].astro`  | one file in `src/content/writing/`                                                                       |
 | `/projects/<slug>` | `src/pages/projects/[slug].astro` | one file in `src/content/design/` or `src/content/code/`                                                 |
-| `/about`           | `src/pages/about.astro`           | `src/data/career.ts`                                                                                     |
+| `/about`           | `src/pages/about.astro`           | text in the page, contact links from `src/data/site.ts`                                                  |
 | `/lab`             | `src/pages/lab.astro`             | Experiments from `src/components/lab/`, Code from `src/content/code/`, Design from `src/content/design/` |
 
 Name and contact links live in `src/data/site.ts`.
