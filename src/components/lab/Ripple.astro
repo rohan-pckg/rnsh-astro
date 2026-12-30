@@ -1,0 +1,79 @@
+---
+/** A sheet of lines. Touch it and the wave spreads to its neighbours. */
+---
+
+<canvas class="piece" data-ripple aria-hidden="true"></canvas>
+
+<script>
+  import { chime, scale } from "@/lib/sound"
+  import { stage, strokes } from "@/lib/stage"
+
+  const ROWS = 13
+  const POINTS = 72
+  const STEP = 1 / 120
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-ripple]")!
+  const lift = new Float32Array(ROWS * POINTS)
+  const speed = new Float32Array(ROWS * POINTS)
+  let spare = 0
+  let travelled = 0
+
+  function simulate() {
+    for (let row = 0; row < ROWS; row++)
+      for (let i = 1; i < POINTS - 1; i++) {
+        const at = row * POINTS + i
+        const here = lift[at]
+        const above = row > 0 ? lift[at - POINTS] : here
+        const below = row < ROWS - 1 ? lift[at + POINTS] : here
+        const pull =
+          (lift[at - 1] + lift[at + 1] - 2 * here) * 1300 +
+          (above + below - 2 * here) * 130 -
+          here * 14
+        speed[at] = (speed[at] + pull * STEP) * (1 - 1.5 * STEP)
+      }
+    for (let at = 0; at < lift.length; at++) lift[at] += speed[at] * STEP
+  }
+
+  const wake = stage(canvas, ({ context, width, height, dt, ink, blue }) => {
+    for (spare += dt; spare >= STEP; spare -= STEP) simulate()
+    let moving = false
+    for (let row = 0; row < ROWS; row++) {
+      const y = ((row + 1) / (ROWS + 1)) * height
+      let highest = 0
+      context.beginPath()
+      for (let i = 0; i < POINTS; i++) {
+        const value = lift[row * POINTS + i]
+        highest = Math.max(highest, Math.abs(value))
+        // Freshly pushed points are still flat, but already on their way.
+        moving ||= Math.abs(speed[row * POINTS + i]) > 0.8
+        context.lineTo((i / (POINTS - 1)) * width, y - value)
+      }
+      context.strokeStyle = highest > 1.2 ? blue : ink
+      context.stroke()
+      moving ||= highest > 0.08
+    }
+    return moving
+  })
+
+  strokes(canvas, (from, to) => {
+    const { clientWidth: width, clientHeight: height } = canvas
+    const distance = Math.hypot(to.x - from.x, to.y - from.y)
+    const pressed = distance === 0
+    const push = pressed ? 260 : Math.min(150, distance * 9)
+    const column = (to.x / width) * (POINTS - 1)
+    const row = (to.y / height) * (ROWS + 1) - 1
+    for (let r = 0; r < ROWS; r++)
+      for (let i = 1; i < POINTS - 1; i++) {
+        const near = Math.exp(-((i - column) ** 2) / 9 - (r - row) ** 2 / 0.7)
+        if (near > 0.01) speed[r * POINTS + i] += push * near
+      }
+    // One note for every bit of ground covered, higher towards the top.
+    travelled += distance
+    if (pressed || travelled > 45) {
+      travelled = 0
+      const step = Math.round(Math.max(0, Math.min(1, 1 - to.y / height)) * 11)
+      chime(scale(step), pressed ? 0.09 : 0.05)
+    }
+    wake()
+  })
+</script>

@@ -1,1660 +1,509 @@
 @import "tailwindcss";
-
-/* ===========================================================================
-   The design system.
-
-   Structure, naming, values and breakpoints are a migration of
-   rohan-pckg/style.css. Where a rule could be copied verbatim it was; the
-   additions are limited to what the portfolio has that the source does not
-   (a light theme, buttons, a canvas) and each one is commented as such.
-
-   The three ideas the whole thing rests on:
-     1. One typeface, one size. Hierarchy is carried by colour, not by scale.
-     2. One column, anchored left. `min(50vw, 720px)` with the page margins
-        doing the centring — the empty right half is intentional.
-     3. Rhythm is vertical and viewport-relative: sections are 10vh apart.
-   =========================================================================== */
-
-/* ---------------------------------------------------------------------------
-   Typeface
-
-   "Ioskeley Mono", regular weight only, self-hosted. The source serves a
-   single woff2 and falls back to `monospace`; there is no second family, so
-   `font-mono`, `font-sans` and the body all resolve to the same stack.
-   --------------------------------------------------------------------------- */
-
-@font-face {
-  font-family: "Ioskeley Mono";
-  src: url("/fonts/IoskeleyMono-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Geist + Geist Mono, used by the homepage only (self-hosted copies of the
-   fonts the Figma export loaded from static.figma.com). */
-@font-face {
-  font-family: "Geist Mono:Regular";
-  src: url("/fonts/GeistMono-Variable.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Geist:Medium";
-  src: url("/fonts/Geist-Variable.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
+@import "@fontsource-variable/geist/wght.css";
 
 @theme {
-  --font-geist: "Geist:Medium", sans-serif;
-  --font-geist-mono: "Geist Mono:Regular", monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+
+  --color-desk: light-dark(#e9e8e5, #0a0a0a);
+  --color-sheet: light-dark(#fdfdfc, #191918);
+  --color-ink: light-dark(#1b1b1a, #ededea);
+  --color-muted: light-dark(#6a6a66, #9c9c97);
+  /* Dates and other asides. */
+  --color-faint: light-dark(#92928d, #71716c);
+  --color-line: light-dark(#e6e5e1, #2d2d2b);
+  /* His jacket. */
+  --color-blue: #1a4fd0;
+  --color-highlight: light-dark(#d3defa, #263c78);
+
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-@theme inline {
-  --font-mono: "Ioskeley Mono", monospace;
-  --font-sans: "Ioskeley Mono", monospace;
-
-  --color-background: var(--bg-color);
-  --color-foreground: var(--white);
-  --color-accent: var(--accent);
-  --color-border: var(--border);
-  --color-surface: var(--surface);
-}
-
-/* ---------------------------------------------------------------------------
-   Tokens
-
-   Dark is the source palette, value for value. The accent is a FIXED brand
-   colour: the same orange in both themes — only the ground, the text and the
-   greys step between them.
-
-   The source defines no light mode, so light is derived by inverting the same
-   four hues: the two neutrals trade places and the grey is re-stepped so it
-   still carries enough contrast against the light ground.
-   --------------------------------------------------------------------------- */
-
-:root {
-  color-scheme: light;
-
-  --bg-color: #eeeeec; /* source --white */
-  --white: #111110; /* source --bg-color */
-  --gray: #55534e; /* source --gray, stepped for a light ground */
-
-  /* Light-mode accent. */
-  --accent: #ff5800;
-
-  /* The scribble surface is one fixed brand orange in BOTH themes — never
-     derived from the theme accent. White ink, flat sheet, no texture. */
-  --scribble-bg: #ff8700;
-  --scribble-ink: #ffffff;
-
-  /* Not in the source palette, but needed by code blocks and tables, which
-     are the only surfaces the design gives a background or a border to. */
-  --border: #d5d3ce;
-  --surface: #f4f3f0;
-  --inactive: #8b8983;
-
-  --motion-duration: 150ms;
-  --motion-ease: ease;
-
-  /* ---------------------------------------------------------------------
-     Spacing — three levels, and nothing else.
-
-     Measured off the rendered page rather than picked: a line of this type is
-     23.1px, so a boundary has to clear that leading by a visible margin before
-     it reads as a break at all. Six pixels does not; twelve does.
-
-       INTRA    12px   inside a thing. Between the lines of an item, between
-                        paragraphs, between a control and its own content.
-       ITEM     6vh    between repeated things — projects, entries, rows.
-       SECTION  10vh   between major sections, and from a page title to its
-                        content.
-
-     ITEM and SECTION are viewport-relative because that is the design's
-     central idea: the page breathes with the viewport, so the gaps between
-     things scale with it. INTRA is fixed, because the distance between two
-     lines of text is a property of the type, not of the window.
-
-     Values the source authored for itself — the section row gap, the nav
-     rhythm, the article prose — are left as its own literals rather than
-     pulled onto this scale. See the notes on those rules.
-     --------------------------------------------------------------------- */
-
-  --space-intra: 1rem; /* 12px */
-  --space-item: 6vh; /*  between repeated items */
-  --space-section: 10vh; /*  between sections */
-
-  /* The drawing surface. */
-  --scribble-height: clamp(360px, 60vh, 760px);
-
-  /*
-   * The page's own inset from the viewport edge. One token, set by the
-   * breakpoints below, read by both `body` and the sheet that escapes it —
-   * which is what lets the sheet reach both edges without `100vw` (and so
-   * without the scrollbar's width ever leaking into a horizontal scrollbar).
-   */
-  --page-gutter: 10vw;
-  --page-lead: 10vh;
-
-  /* The fixed left column of a two-column row. Wide enough for "2026" at 14px
-     mono with air around it, narrow enough to leave the text room. */
-  --period-column: 76px;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* rohan-pckg, verbatim. */
-  --bg-color: #111110;
-  --white: #eeeeec;
-  --gray: #b5b3ad;
-
-  /* Dark-mode accent. */
-  --accent: #ff8700;
-
-  --border: #2a2a28;
-  --surface: #1a1a18;
-  --inactive: #6f6d68;
-}
-
-html.theme-transition,
-html.theme-transition *,
-html.theme-transition *::before,
-html.theme-transition *::after {
-  transition:
-    background-color 0.45s ease,
-    border-color 0.45s ease,
-    color 0.45s ease,
-    fill 0.45s ease,
-    opacity 0.45s ease !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.theme-transition,
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition: none !important;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Base — reset, page ground, links, images
-   --------------------------------------------------------------------------- */
 
 @layer base {
-  html {
-    font-family: "Ioskeley Mono", monospace;
-    /*
-     * The source sets `font-size: 12px` on `:root` and then `14px` on
-     * `html, body`. `:root` is the `html` element and has the higher
-     * specificity, so the root really is 12px and only `body` is 14px —
-     * which makes every `rem` in the design a 12px step. Reproduced as-is:
-     * `margin: 0.5rem` is a 6px gutter, not 7px.
-     */
-    font-size: 12px;
-    font-weight: 400;
+  :root {
+    scrollbar-gutter: stable;
+    color-scheme: light;
   }
-
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  :root[data-theme="dark"] {
+    color-scheme: dark;
   }
-
-  /* The page is a flex row holding a single measure, which is what keeps the
-     column hard against the left margin instead of drifting to the middle.
-     `flex-direction` only matters because the document also contains
-     out-of-flow nodes (skip link, lightbox, download panel); with one in-flow
-     child the two axes are equivalent. */
   body {
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    margin-top: var(--page-lead);
-    margin-left: var(--page-gutter);
-    margin-right: var(--page-gutter);
-    background-color: var(--bg-color);
-    color: var(--white);
-    font-size: 14px;
-    line-height: 1.65;
+    min-height: 100dvh;
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    /* The only text size on the site. Weight and colour do the rest. */
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
   }
-
-  a {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  a:hover,
-  a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-  }
-
-  /* The source has no buttons; the portfolio's controls need the neutral
-     reset so a `<button>` inherits the page's type rather than the UA's. */
   button {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-    text-align: inherit;
-  }
-
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-
-  :focus {
-    outline: none;
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: inherit;
   }
-
   ::selection {
-    background: var(--inactive);
-    color: var(--bg-color);
+    background: var(--color-blue);
+    color: #fff;
   }
-}
-
-/* ---------------------------------------------------------------------------
-   The sheet underneath
-
-   The page is two planes. The portfolio content is the plane on top; beneath it
-   the document ends and a full-bleed sheet of accent-coloured paper begins.
-   There is no footer card, no border and no shadow — it is one flat surface
-   that the scrolling simply uncovers, after a long run of the page's own
-   ground so the reveal reads as reaching the bottom rather than arriving at a
-   box.
-   --------------------------------------------------------------------------- */
-
-/* The content plane. Explicitly above the sheet so it can never be painted
-   over, whatever the browser's stacking order would prefer. */
-.page {
-  position: relative;
-  z-index: 1;
-}
-
-/* ---------------------------------------------------------------------------
-   Ambient background
-
-   A fixed Pixel Blast layer sitting between the page ground and the content:
-   above `body`'s own background colour, below `.page` and `.scribble`. It
-   never intercepts input, never affects layout, and never scrolls — it is
-   simply uncovered wherever the content has no opaque background of its own.
-
-   Subtlety lives here as much as in the shader settings: the opacity is the
-   master volume, kept at a barely-there texture level in both themes and
-   lower still on phones. The orange scribble sheet stays fully opaque above
-   it, so the drawing surface reads as clean solid accent with no pixels
-   behind it.
-   --------------------------------------------------------------------------- */
-
-.pixel-blast-fixed {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: 0.15;
-}
-
-:root[data-theme="dark"] .pixel-blast-fixed {
-  opacity: 0.2;
-}
-
-.pixel-blast-fixed > div {
-  width: 100%;
-  height: 100%;
-}
-
-.pixel-blast-fixed canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media screen and (max-width: 600px) {
-  .pixel-blast-fixed {
-    opacity: 0.13;
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
   }
-
-  :root[data-theme="dark"] .pixel-blast-fixed {
-    opacity: 0.17;
+  :root[data-theme="dark"] :focus-visible {
+    outline-color: #7ea2ff;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pixel-blast-fixed {
-    display: none;
-  }
-}
-
-/* The sheet. `flex: none` stops the flex layout shrinking it back to the
-   content measure, and the negative margins escape the page's 10vw gutters
-   from any breakpoint, so it always spans edge to edge. Opaque accent in
-   both themes, painted above the ambient background layer so the drawing
-   surface stays clean. */
-.scribble {
-  flex: none;
-  position: relative;
-  z-index: 1;
-  /* Escape the page's gutters by exactly as much as they are, so the sheet is
-     precisely the document width — no `100vw`, and therefore no scrollbar
-     width leaking into a horizontal scrollbar. */
-  width: calc(100% + 2 * var(--page-gutter));
-  margin-inline: calc(-1 * var(--page-gutter));
-  margin-top: var(--space-section);
-  height: var(--scribble-height);
-  display: flex;
-  flex-direction: column;
-  background: var(--scribble-bg);
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-/* Expanded = the page viewport, not the browser. Same document flow, same
-   URL, same orange — no Fullscreen API anywhere. */
-.scribble.is-expanded {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100dvh;
-}
-
-.scribble-canvas {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  display: block;
-  cursor: crosshair;
-  /* Only the drawing surface opts out of touch gestures — never the page. */
-  touch-action: none;
-}
-
-/* The compact strip attached to the top edge of the orange sheet. It follows
-   the page theme: a light surface/border in light mode (the dark near-black
-   strip is restored below), so the controls read as furniture of the page. */
-.scribble-toolbar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 8px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  /* The page never scrolls horizontally; if the tools overflow on a very
-     narrow phone the strip itself scrolls, nothing else. */
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.scribble-toolbar > * {
-  flex: none;
-}
-
-.scribble-toolbar::-webkit-scrollbar {
-  display: none;
-}
-
-.scribble-sep {
-  flex: none;
-  width: 1px;
-  height: 14px;
-  background: var(--border);
-  margin: 0 5px;
-}
-
-.scribble-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--gray);
-  font: inherit;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-
-.scribble-btn svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.scribble-btn:hover:not(:disabled),
-.scribble-btn:focus-visible {
-  color: var(--white);
-}
-
-.scribble-btn:focus-visible {
-  outline: 1px solid #ff8700;
-  outline-offset: 1px;
-}
-
-.scribble-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.scribble-btn.is-active {
-  color: #ff8700;
-  background: rgba(255, 135, 0, 0.12);
-}
-
-.scribble-btn-end {
-  margin-left: auto;
-}
-
-/* Right-side group: Download + its inline options, pushed to the far side.
-   Inside the (possibly scrolled) toolbar row it simply takes the next slot. */
-.scribble-export {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  margin-left: auto;
-}
-
-/* Icon + text buttons (Download, PNG) sized like the icon-only ones. */
-.scribble-btn-text {
-  width: auto;
-  gap: 5px;
-  padding: 0 8px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-/* Expanded-mode controls: a compact stroke-size slider and two colour
-   swatches that open the native colour picker. */
-.scribble-size {
-  width: 88px;
-  accent-color: #ff8700;
-  cursor: pointer;
-  flex: none;
-}
-
-.scribble-swatch {
-  position: relative;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--border);
-  cursor: pointer;
-  margin: 0 6px;
-}
-
-.scribble-swatch-round {
-  border-radius: 50%;
-}
-
-.scribble-swatch-square {
-  border-radius: 2px;
-}
-
-.scribble-swatch input[type="color"] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  padding: 0;
-  border: 0;
-}
-
-/* Dark mode keeps the original near-black strip, value for value. */
-:root[data-theme="dark"] .scribble-toolbar {
-  background: #161513;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-:root[data-theme="dark"] .scribble-sep {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-:root[data-theme="dark"] .scribble-btn {
-  color: #8f8d87;
-}
-
-:root[data-theme="dark"] .scribble-btn:hover:not(:disabled),
-:root[data-theme="dark"] .scribble-btn:focus-visible {
-  color: #eeeeec;
-}
-
-:root[data-theme="dark"] .scribble-swatch {
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-/* ---------------------------------------------------------------------------
-   Layout and text primitives — copied from the source
-   --------------------------------------------------------------------------- */
-
-/* The measure is declared outside any layer on purpose: Tailwind ships its
-   own `.container` utility, which would otherwise win on the `max-width`. */
-.container {
-  width: 100%;
-  max-width: min(50vw, 720px);
-  /* The source's own gutter. */
-  margin: 0.5rem;
 }
 
 @layer components {
-  /*
-   * The source's own row gap, 0.5rem. At 14px on a 23.1px line that is less
-   * than the leading it sits between, so it is the right value for a section
-   * that is a title and one or two lines — which is what every section on the
-   * homepage is, and what the source's own index page is. Pages whose sections
-   * hold a stack of content opt into `page-section` below instead.
-   */
-  .section {
-    display: grid;
-    gap: 0.5rem;
-    margin-bottom: var(--space-section);
-  }
-
-  /*
-   * A page's content stack. Same rules as `.section`, but the row gap becomes
-   * the intra step, because a section holding a portrait, a name, paragraphs,
-   * a link and a tab strip needs its internal boundaries to read as
-   * boundaries. This is the single rule that gives every titled page its
-   * vertical rhythm — there is no per-page spacing anywhere.
-   */
-  .page-section {
-    gap: var(--space-intra);
-  }
-
-  /*
-   * Breaks to a full SECTION from inside a content stack.
-   *
-   * The stack's own row gap already contributes `--space-intra`, so this tops
-   * the boundary up to a complete SECTION without double-counting it. The two
-   * names are the same relationship read from either side: `-after` closes a
-   * group (a page title, which opens a page), `-before` opens one (a tab strip
-   * that starts a new movement). Both are derived from `--space-section`, so
-   * there is one value and no page sets its own.
-   *
-   * They are separate classes because grid margins do not collapse: a single
-   * `margin-block` would put a section's worth of space on both sides of the
-   * element, which is a step too far in each direction.
-   */
-  .section-break-after {
-    margin-block-end: calc(var(--space-section) - var(--space-intra));
-  }
-
-  .section-break-before {
-    margin-block-start: calc(var(--space-section) - var(--space-intra));
-  }
-
-  .title {
-    color: var(--white);
-    font-weight: 400;
-    font-size: 14px;
-  }
-
-  /*
-   * A page's own title — the one line that names what the page is. It carries
-   * no spacing of its own; in markup it is also a `section-break-after`, so the
-   * title-to-content relationship is the same relationship every other section
-   * break on the site uses.
-   */
-  .page-title {
-    font-weight: 400;
-  }
-
-  .body-text {
-    color: var(--gray);
-  }
-
-  .link {
-    color: var(--accent);
-  }
-
-  .date {
-    color: var(--gray);
-    text-decoration: none !important;
-  }
-
-  /* Shared navigation — a vertical stack of accent links. The portfolio's
-     row used to be a scrollable bar; the design's navigation is this. */
-  .nav {
+  .content {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    /* The source's own nav rhythm, and part of its reference match: leave it. */
-    gap: 0.5rem;
-  }
-
-  .navigation-link {
-    color: var(--accent);
-    display: inline-block;
-  }
-
-  /* The theme control is the one navigation entry that is not an anchor, so
-     it does not pick up the element-level `a:hover` rule. */
-  button.navigation-link:hover,
-  button.navigation-link:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  /* No top margin: the section above already ends a full SECTION away, and a
-     second step on top of it is what made the footer feel detached. */
-  .site-footer {
-    margin-bottom: var(--space-item);
-  }
-
-  /* Writing / archive entries */
-  /* Inside an item: INTRA. Between items: ITEM. The two are deliberately
-     different magnitudes — that difference is the rhythm. */
-  .entry {
-    display: grid;
-    gap: var(--space-intra);
-    margin-bottom: var(--space-item);
-  }
-
-  .entry-title {
-    color: var(--accent);
-  }
-
-  .entry-title:hover,
-  .entry-title:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  /* Project / experiment list */
-  .list-item {
-    display: grid;
-    gap: var(--space-intra);
-    margin-bottom: var(--space-item);
-  }
-
-  .list-title {
-    color: var(--accent);
-  }
-
-  .list-title:hover,
-  .list-title:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .list-meta {
-    color: var(--gray);
-  }
-
-  /* The design writes its entries straight into the section, with no list in
-     between. The portfolio keeps list semantics, so the wrapper carries only
-     the reset and nothing else. */
-  .entry-list,
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Design preview
-
-   The source hides the preview away on pointer-capable devices and parks it in
-   the bottom-right corner on hover. On touch it simply sits under the entry.
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  /*
-   * Touch and no-hover pointers have no reliable hover, so here the preview is
-   * simply part of the entry and takes the full content measure. It is never
-   * capped below the column width and never cropped: the image carries its own
-   * ratio through `height: auto`.
-   */
-  .preview {
-    display: block;
     width: 100%;
-    max-width: 100%;
-    height: auto;
-    margin-top: var(--space-intra);
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 80px 20px 40px;
   }
-
-  @media (hover: hover) and (pointer: fine) {
-    /*
-     * Pointer devices: park a large preview in the bottom-right corner and
-     * reveal it on hover, as the source does.
-     *
-     * Sizing is responsive rather than fixed. `clamp` grows the preview with
-     * the viewport between a floor and a ceiling: never so small that it is
-     * only a thumbnail, never so large that it cannot be read. Above 900px the
-     * reading column stops at 50vw, so a preview of `34vw` inset by `6vw` lands
-     * in the empty right half and never reaches the text. Between 600 and
-     * 900px the column widens to 70vw, so the preview takes its floor, where it
-     * still sits clear of the left-aligned entry titles. `height: auto`
-     * alongside an explicit width is what preserves the image's own aspect
-     * ratio instead of stretching it.
-     */
-    .preview {
-      position: fixed;
-      right: 6vw;
-      bottom: 6vh;
-      width: clamp(300px, 34vw, 520px);
-      height: auto;
-      margin: 0;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.15s ease;
-      z-index: 5;
-    }
-
-    .entry:hover .preview,
-    .entry:focus-within .preview {
-      opacity: 1;
-      visibility: visible;
+  @media (width < 48rem) {
+    .content {
+      padding-top: 40px;
     }
   }
-}
 
-/* ---------------------------------------------------------------------------
-   Gallery
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  .gallery {
-    display: grid;
-    gap: 8vh;
-  }
-
-  .gallery figure {
-    margin: 0;
-  }
-
-  .gallery figcaption {
-    color: var(--gray);
-    margin-top: var(--space-intra);
-  }
-
-  /* A gallery cell is only a hit target for the lightbox: no chrome, no
-     cursor affordance beyond the pointer the browser already draws. */
-  .gallery-item {
+  .pixel {
     display: block;
-    width: 100%;
-    cursor: zoom-in;
+    flex: none;
   }
 
-  /* Lightbox. The design has no overlay, so it is the page ground with the
-     page's own link language for its controls. */
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: flex;
+  /* Room above him for the falling pixels. */
+  .content-home {
+    position: relative;
+    padding-top: 200px;
+  }
+  .fall {
+    --line-y: 72px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  @media (width < 48rem) {
+    .content-home {
+      padding-top: 152px;
+    }
+    .fall {
+      --line-y: 48px;
+    }
+  }
+
+  /* ---- Pixel kit ----------------------------------------------------------
+     Everything is drawn with one 2px step. The four shadows make a border with
+     its corner pixels missing; --edge is its colour. */
+  .btn,
+  .tag,
+  .tabs,
+  .stage {
+    --edge: light-dark(#cbc9c3, #474743);
+    margin: 2px;
+    box-shadow:
+      0 -2px var(--edge),
+      0 2px var(--edge),
+      -2px 0 var(--edge),
+      2px 0 var(--edge),
+      inset 0 var(--lip-y, 0) var(--lip, transparent);
+  }
+
+  .btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-color);
-  }
-
-  .lightbox.is-hidden {
-    display: none;
-  }
-
-  .lightbox-image {
-    width: auto;
-    max-width: 88vw;
-    height: auto;
-    max-height: 88vh;
-    object-fit: contain;
-  }
-
-  .lightbox-close,
-  .lightbox-step {
-    color: var(--accent);
-  }
-
-  .lightbox-close:hover,
-  .lightbox-close:focus-visible,
-  .lightbox-step:hover,
-  .lightbox-step:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .lightbox-close {
-    position: absolute;
-    top: 1.25rem;
-    right: 1.25rem;
-  }
-
-  .lightbox-step {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .lightbox-step:first-of-type {
-    left: 1rem;
-  }
-
-  .lightbox-step:last-of-type {
-    right: 1rem;
-  }
-
-  .lightbox-count {
-    position: absolute;
-    right: 0;
-    bottom: 1.25rem;
-    left: 0;
-    color: var(--gray);
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Article layout
-
-   Everything from here to the code blocks is the SOURCE's own authored prose
-   rhythm, reproduced value for value (0.6rem paragraph margins, 1rem quote and
-   pre insets, 1.5rem figures, 0.4rem meta gap). It is deliberately outside the
-   UI spacing scale above: that scale governs the site's furniture, while this
-   governs the texture of published writing, which is not ours to restyle.
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  .article-title {
-    color: var(--white);
-    font-weight: 400;
-    font-size: 14px;
-  }
-
-  .article-meta {
-    color: var(--gray);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: baseline;
-  }
-
-  .article-content {
-    /* The source's own step from an article's header to its body. */
-    margin-top: 1rem;
-  }
-
-  .article-content p {
-    color: var(--gray);
-    margin: 0.6rem 0;
-  }
-
-  /* The source styles h2/h3 only, so an h1 in the prose keeps the UA's 2em
-     bold — reproduced here because Tailwind's preflight would otherwise
-     collapse it back to body size. */
-  .article-content h1 {
-    font-size: 2em;
-    font-weight: bold;
-    margin: 0.67em 0;
-  }
-
-  .article-content h2,
-  .article-content h3 {
-    color: var(--white);
-    font-weight: 400;
-    margin-top: 2rem;
-    padding-bottom: 4px;
-    font-size: 14px;
-  }
-
-  .article-content ul,
-  .article-content ol {
-    color: var(--gray);
-    padding-left: 1.4rem;
-    margin: 0.6rem 0;
-  }
-
-  .article-content li {
-    color: var(--gray);
-    margin: 0.25rem 0;
-  }
-
-  .article-content blockquote {
-    border-left: 2px solid var(--accent);
-    padding-left: 1rem;
-    margin: 1rem 0;
-    color: var(--gray);
-  }
-
-  .article-content blockquote blockquote {
-    margin: 0.75rem 0;
-  }
-
-  .article-content code {
-    color: var(--accent);
-    font-family: "Ioskeley Mono", monospace;
-  }
-
-  .article-content pre {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 1rem;
-    overflow-x: auto;
-    margin: 1rem 0;
-  }
-
-  .article-content pre code {
-    color: var(--gray);
-  }
-
-  .article-content table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 1rem 0;
-    font-size: 12px;
-  }
-
-  .article-content th,
-  .article-content td {
-    border: 1px solid var(--border);
-    padding: 0.4rem 0.6rem;
-    text-align: left;
-    color: var(--gray);
-  }
-
-  .article-content th {
-    color: var(--white);
-  }
-
-  .article-content figure {
-    margin: 1.5rem 0;
-  }
-
-  .article-content figcaption {
-    color: var(--gray);
-    margin-top: 0.6rem;
-  }
-
-  /* The source's `.afterthought`, under the name the portfolio's own posts
-     use for the same closing note. */
-  .article-content .sketchbook-afterthought a {
-    color: var(--accent);
-  }
-
-  .article-content .sketchbook-afterthought {
-    margin-top: 2rem;
-  }
-
-  /* Prose images carry their caption as an <em> on the following line rather
-     than a <figcaption>, so give it the caption treatment. */
-  .article-content em:has(+ br),
-  .article-content img + em {
-    display: block;
-    margin-top: 0.5rem;
-    color: var(--gray);
-    font-style: normal;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Code blocks
-
-   The portfolio's posts carry a filename badge and a copy action above each
-   block. The design has no equivalent component, so it is built from the same
-   tokens: muted metadata, accent on interaction, no chrome.
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  .article-code-frame {
-    margin: 2rem 0;
-    overflow: hidden;
-  }
-
-  .article-code-frame pre {
-    margin: 0;
-  }
-
-  .article-code-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.5rem;
-  }
-
-  .article-code-badge,
-  .article-code-copy {
-    color: var(--gray);
-    font-family: "Ioskeley Mono", monospace;
-  }
-
-  .article-code-copy:hover,
-  .article-code-copy:focus-visible {
-    color: var(--white);
-  }
-
-  .article-code-badge:hover,
-  .article-code-copy:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .article-code-frame .astro-code,
-  .article-code-frame .astro-code span {
-    color: var(--gray) !important;
-  }
-
-  .astro-code,
-  .astro-code span {
-    color: var(--shiki-light);
-    font-style: var(--shiki-light-font-style);
-    font-weight: var(--shiki-light-font-weight);
-    text-decoration: var(--shiki-light-text-decoration);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Tabs
-
-   The one widget the design had to invent, so it is built from the tokens
-   rather than from anything of its own: a rectangular strip of hairline-bordered
-   cells, no rounding, no shadow, no gradient. The selected cell takes the one
-   surface colour the design has and switches to the accent; the rest stay
-   muted. Nothing about the selected state changes the box, so switching tabs
-   cannot shift the layout by a pixel.
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  .tabs {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    /*
-     * `min-width: 0` is load-bearing. As a grid item of `.page-section` this
-     * box's automatic minimum size is its content's minimum, and the work
-     * timeline inside it carries a `min-width`. Without this the whole tab
-     * group is floored at the timeline's width and pushes the page sideways
-     * on a phone. With it, the group is exactly as wide as the column and the
-     * timeline scrolls inside itself.
-     */
-    min-width: 0;
-  }
-
-  /* Shrinks to the width of its labels rather than spanning the column — a
-     control should look like a control, not like a section. */
-  .tablist {
-    display: inline-flex;
-    align-items: stretch;
-    max-width: 100%;
-  }
-
-  /* Compact padding: a tab is a control, so it takes the intra step rather
-     than anything looser. */
-  .tab {
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--border);
-    color: var(--gray);
-    background: transparent;
-    font-size: 14px;
-    /* Compact, and fixed: the leading is identical in both states and no state
-       changes weight, so the box can never resize. */
-    line-height: 1.2;
+    min-height: 34px;
+    padding: 3px 14px 5px;
+    --lip-y: -2px;
     white-space: nowrap;
-    transition:
-      color var(--motion-duration) var(--motion-ease),
-      background-color var(--motion-duration) var(--motion-ease);
+    user-select: none;
   }
-
-  /* Collapses the double edge between neighbours into the single hairline the
-     reference shows, without changing either cell's outer box. */
-  .tab + .tab {
-    margin-inline-start: -1px;
+  /* Pressed: the lip moves to the top and the label drops one step. */
+  .btn:active {
+    --lip-y: 2px;
+    padding-block: 5px 3px;
   }
-
-  .tab:hover {
-    color: var(--white);
+  .btn:focus-visible {
+    outline-offset: 4px;
   }
-
-  .tab[aria-selected="true"] {
-    color: var(--accent);
-    background: var(--surface);
+  .btn-icon {
+    width: 26px;
+    min-height: 26px;
+    padding-inline: 0;
   }
-
-  .tab:focus-visible {
-    outline: 1px solid var(--white);
-    outline-offset: 2px;
-    z-index: 1;
+  .btn-primary {
+    --edge: var(--color-blue);
+    --lip: #12265f;
+    background: var(--color-blue);
+    color: #fff;
   }
-
-  /* The bar and its panel are never flush: a group step, not a micro step. */
-  /* A control and its own content: the intra step. Deliberately smaller than
-     the section break above the tab bar, so the group reads as one object —
-     the tabs belong to the content below them, not to the text above. */
-  .tabpanel {
-    /*
-     * `.tabs` shrinks its children to fit-content so the bar hugs its labels.
-     * On a column flex container that shrinks the panel too, which lets wide
-     * content — the work timeline's `min-width` — dictate the panel's width
-     * and push the page sideways on a phone. The panel is the opposite case:
-     * it always fills the column, and keeps its own overflow to itself.
-     */
-    align-self: stretch;
-    min-width: 0;
-    margin-top: var(--space-intra);
+  .btn-secondary {
+    --lip: light-dark(#e2e0da, #333330);
+    background: light-dark(#fff, #20201f);
   }
-
-  .tabpanel:focus-visible {
-    outline: 1px solid var(--white);
-    outline-offset: 3px;
+  .btn-ghost {
+    --edge: transparent;
+    color: var(--color-muted);
   }
-}
-
-@layer components {
-  /* About reuses the doodle toolbar language for its Life / Work tabs, but
-     follows the page theme: in light mode it is the page's own surface and
-     border with muted text, while dark mode keeps the compact near-black
-     strip. Either way there is one #ff8700 accent for the active tab, and
-     functionality is identical — only the treatment. */
-  .about-tabs .tablist {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 2px;
-  }
-
-  .about-tabs .tab {
-    border: 0;
-    background: transparent;
-    color: var(--gray);
-    padding: 0.35rem 1rem;
-    font-size: 13px;
-  }
-
-  .about-tabs .tab + .tab {
-    margin-inline-start: 0;
-  }
-
-  .about-tabs .tab:hover {
-    color: var(--white);
-  }
-
-  .about-tabs .tab[aria-selected="true"] {
-    color: #ff8700;
-    background: rgba(255, 135, 0, 0.12);
-  }
-
-  /* Dark mode keeps the original near-black strip, value for value. */
-  :root[data-theme="dark"] .about-tabs .tablist {
-    background: #161513;
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  :root[data-theme="dark"] .about-tabs .tab {
-    color: #8f8d87;
-  }
-
-  :root[data-theme="dark"] .about-tabs .tab:hover {
-    color: #eeeeec;
-  }
-
-  :root[data-theme="dark"] .about-tabs .tab[aria-selected="true"] {
-    color: #ff8700;
-  }
-
-  /* Breathing room between the tab strip and the first row of content. */
-  .about-tabs .tabpanel {
-    margin-top: calc(var(--space-intra) * 2);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   About — the Life/Work tab content, and the work timeline
-
-   The Life panel is a two-column grid: a fixed period column, then the text
-   taking whatever is left. Fixed is the point — every description therefore
-   starts on the same x, whatever the year says. The column narrows on small
-   screens but never collapses, because the pairing is the content.
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  /* Spacing comes from the `section-break-before` this element carries in
-     markup: the biography closes, the tabs open a new movement. */
-
-  .about-portrait {
-    margin: 0;
-  }
-
-  .life-list {
-    display: grid;
-    /* Same intra step as the paragraphs above, so a row of this table is
-       spaced exactly like a paragraph is. */
-    gap: var(--space-intra);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .life-item {
-    display: grid;
-    grid-template-columns: var(--period-column) minmax(0, 1fr);
-    gap: var(--space-intra);
-    align-items: baseline;
-  }
-
-  .life-period {
-    color: var(--gray);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .life-period.is-now {
-    color: var(--white);
-  }
-
-  .life-text {
-    color: var(--gray);
-  }
-
-  .work-scroll {
-    overflow-x: auto;
-  }
-
-  .work-canvas {
-    position: relative;
-    width: 100%;
-    min-width: 700px;
-  }
-
-  .work-axis {
-    position: absolute;
-    top: 26px;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .work-year {
-    position: absolute;
-    top: 0;
-    transform: translateX(-50%);
-    color: var(--gray);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .work-year.tick-first {
-    transform: none;
-  }
-
-  .work-year.tick-last {
-    transform: translateX(-100%);
-  }
-
-  .work-now {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--accent);
-  }
-
-  .work-now-dot {
-    position: absolute;
-    top: 24px;
-    left: -2.5px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .work-now-label {
-    position: absolute;
-    bottom: 0;
-    left: 0.25rem;
-    color: var(--gray);
-    white-space: nowrap;
-  }
-
-  .work-bar {
-    position: absolute;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    height: 48px;
-    padding: 0 0.5rem;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    text-align: left;
-    transition: opacity var(--motion-duration) var(--motion-ease);
-  }
-
-  .work-bar-main {
-    display: flex;
-    flex: none;
-    align-items: baseline;
-    gap: 0.5rem;
-    white-space: nowrap;
-  }
-
-  .work-bar-title {
-    flex: none;
-    color: var(--white);
-    white-space: nowrap;
-  }
-
-  .work-bar-company,
-  .work-bar-period {
-    color: var(--gray);
-    white-space: nowrap;
-  }
-
-  .work-bar-period {
-    flex: none;
-    font-variant-numeric: tabular-nums;
-  }
-
   @media (hover: hover) {
-    .work-bar:hover {
-      border-color: var(--white);
+    .btn-primary:hover {
+      --edge: #2f63e0;
+      background: #2f63e0;
+    }
+    .btn-secondary:hover {
+      --edge: var(--color-ink);
+    }
+    .btn-ghost:hover {
+      --edge: var(--color-highlight);
+      background: var(--color-highlight);
+      color: var(--color-ink);
     }
   }
 
-  .work-bar.is-dimmed {
-    opacity: 0.35;
+  .tag {
+    display: inline-block;
+    padding: 0 7px;
+    background: var(--edge);
+    color: var(--color-ink);
+  }
+  .tag-gray {
+    --edge: light-dark(#ebeae6, #30302d);
+  }
+  .tag-blue {
+    --edge: var(--color-highlight);
+  }
+  .tag-red {
+    --edge: light-dark(#fcd9d3, #6b2217);
+  }
+  .tag-orange {
+    --edge: light-dark(#f9e3c6, #61400f);
+  }
+  .tag-green {
+    --edge: light-dark(#d5ecd9, #21502d);
   }
 
-  .work-bar.is-dimmed:hover {
-    opacity: 0.7;
-  }
-
-  .work-bar.is-selected {
-    border-color: var(--accent);
-    opacity: 1;
-  }
-
-  .work-bar:focus-visible {
-    outline: 1px solid var(--white);
-    outline-offset: 3px;
-  }
-
-  .work-detail {
-    max-width: 60ch;
-    margin-top: 2rem;
-  }
-
-  .work-detail-head {
-    color: var(--white);
-  }
-
-  .work-detail-period {
-    margin-top: 0.5rem;
-    color: var(--gray);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .work-detail-text {
-    margin-top: 0.5rem;
-    color: var(--gray);
-  }
-
-  .work-detail-hint {
-    color: var(--gray);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Lab — drawing surface
-
-   Grey is the resting state for a control, white on hover, accent when it is
-   the one that is active.
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  .sketch-editor {
-    isolation: isolate;
-  }
-
-  .sketch-toolbar {
+  .tabs {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
+    width: fit-content;
+    background: light-dark(#fff, #20201f);
+  }
+  .tabs[hidden] {
+    display: none;
+  }
+  .tabs button {
+    padding: 2px 11px;
+    color: var(--color-muted);
+  }
+  .tabs button:hover {
+    color: var(--color-ink);
+  }
+  .tabs button[aria-selected="true"] {
+    background: var(--color-blue);
+    color: #fff;
   }
 
-  .sketch-control-group {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
+  /* A framed space for one experiment. */
+  .stage {
+    overflow: hidden;
+    user-select: none;
   }
 
-  .sketch-action {
-    color: var(--gray);
+  .piece {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--color-faint);
+    touch-action: pan-y;
+  }
+  .strings {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-faint);
+    touch-action: pan-y;
+  }
+  .strings .is-ringing {
+    stroke: light-dark(var(--color-blue), #7ea2ff);
   }
 
-  .sketch-action:hover,
-  .sketch-action:focus-visible {
-    color: var(--white);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .sketch-action[aria-pressed="true"],
-  .sketch-action.is-active {
-    color: var(--accent);
-  }
-
-  .sketch-action:focus-visible {
-    outline: none;
-  }
-
-  .sketch-action:disabled {
-    cursor: not-allowed;
-    color: var(--inactive);
-    opacity: 0.45;
-  }
-
-  .sketch-download-trigger.is-active {
-    position: relative;
-    z-index: 30;
-    color: var(--accent);
-  }
-
-  .sketch-download-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    border: none;
-    background: var(--bg-color);
-    cursor: default;
-  }
-
-  .sketch-download-panel {
-    position: fixed;
-    z-index: 20;
+  .ruler {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    background: var(--bg-color);
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .ruler:active {
+    cursor: grabbing;
+  }
+  .ruler:focus-visible,
+  #pendulums:focus-visible {
+    outline-offset: -4px;
+  }
+  .ruler canvas {
+    width: 100%;
+    height: 72px;
   }
 
-  .sketch-download-option {
+  [aria-pressed="true"] > .when-off,
+  [aria-pressed="false"] > .when-on {
+    display: none;
+  }
+  .dino {
     display: block;
     width: 100%;
-    padding: 0.25rem 0;
-    color: var(--gray);
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .dino canvas {
+    display: block;
+    width: 100%;
+    height: 104px;
+    color: var(--color-faint);
+    image-rendering: pixelated;
+  }
+
+  :root[data-theme="dark"] .when-light,
+  :root:not([data-theme="dark"]) .when-dark {
+    display: none;
+  }
+
+  /* Links: plain words with a highlighter block when pointed at. */
+  .link {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+  }
+  /* A block with nicked corners that fills in pixel-sized steps. */
+  .link::after {
+    --fill: linear-gradient(var(--color-highlight), var(--color-highlight));
+    content: "";
+    position: absolute;
+    inset: -1px -6px -3px;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--fill) 0 0 / 0 100% no-repeat;
+    clip-path: polygon(
+      3px 0,
+      calc(100% - 3px) 0,
+      calc(100% - 3px) 3px,
+      100% 3px,
+      100% calc(100% - 3px),
+      calc(100% - 3px) calc(100% - 3px),
+      calc(100% - 3px) 100%,
+      3px 100%,
+      3px calc(100% - 3px),
+      0 calc(100% - 3px),
+      0 3px,
+      3px 3px
+    );
+    transition: background-size 240ms steps(6);
+  }
+  .link:is(:active, :focus-visible, [aria-pressed="true"])::after,
+  .link-row:is(:active, :focus-visible) .link::after {
+    background-size: 100% 100%;
+  }
+  @media (hover: hover) {
+    .link:hover::after,
+    .link-row:hover .link::after {
+      background-size: 100% 100%;
+    }
+  }
+  .link:is(:hover, :active, :focus-visible, [aria-pressed="true"]) {
+    color: var(--color-ink);
+  }
+
+  /* Point at one item and the others step back. */
+  .focus-list > li {
+    transition: opacity 200ms ease;
+  }
+  @media (hover: hover) {
+    .focus-list:has(> li:hover) > li:not(:hover) {
+      opacity: 0.4;
+    }
+  }
+
+  /* Rendered Markdown. */
+  .prose {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .prose > * + * {
+    margin-top: 1.15em;
+  }
+  .prose :is(h1, h2, h3, h4) {
+    margin-top: 2.2em;
+    font-weight: 550;
+    line-height: 1.35;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose :is(h1, h2, h3, h4) + * {
+    margin-top: 0.6em;
+  }
+  /* These can wrap, so the line is drawn under each row of text. */
+  .prose a {
+    padding-bottom: 3px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C14 2.6 25 5.8 40 4.2S68 3 80 4.8 94 4.4 99 3.4' fill='none' stroke='%231a4fd0' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+      0 100% / 100% 8px no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  :root[data-theme="dark"] .prose a {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C14 2.6 25 5.8 40 4.2S68 3 80 4.8 94 4.4 99 3.4' fill='none' stroke='%237ea2ff' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  }
+  .prose a:hover {
+    background-color: var(--color-highlight);
+  }
+  .prose ul {
+    padding-left: 1.25em;
+    list-style: disc;
+  }
+  .prose ol {
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .prose li::marker {
+    color: var(--color-muted);
+  }
+  .prose blockquote {
+    padding-left: 1em;
+    border-left: 2px solid var(--color-line);
+    color: var(--color-muted);
+  }
+  .prose hr {
+    border-color: var(--color-line);
+  }
+  .prose pre {
+    padding: 1em;
+    border: 1px solid var(--color-line);
+    overflow-x: auto;
+  }
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+  .prose :is(th, td) {
+    padding: 0.5em 1em 0.5em 0;
+    border-bottom: 1px solid var(--color-line);
     text-align: left;
   }
-
-  .sketch-download-option:hover,
-  .sketch-download-option:focus-visible {
-    color: var(--white);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  /* The drawing surface is the one place the design keeps a light ground: the
-     paper the sketchbook is drawn on, which is a different object from the
-     page it sits on. */
-  .sketch-canvas {
-    display: block;
-    width: 100%;
-    height: 68vh;
-    max-height: 620px;
-    min-height: 420px;
-    touch-action: none;
-    background: #efece3;
-  }
-
-  .sketch-hint {
-    margin-top: 0.5rem;
+  .astro-code,
+  .astro-code span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Utility components the portfolio needs that the design has no rules for
-   --------------------------------------------------------------------------- */
-
-@layer components {
-  .skip-link {
-    position: absolute;
-    top: -100%;
-    left: 1rem;
-    z-index: 100;
-    padding: 0.25rem 0.5rem;
-    background: var(--white);
-    color: var(--bg-color);
-    font-size: 14px;
-  }
-
-  .skip-link:focus {
-    top: 1rem;
-  }
+/* ---- Motion ------------------------------------------------------------- */
+@view-transition {
+  navigation: auto;
 }
 
-/* ---------------------------------------------------------------------------
-   Responsive — the source's three breakpoints
-
-     ≤900px  gutter 8vw, measure 70vw
-     ≤600px  gutter 8vw, lead 8vh, measure 100%, macro rhythm one step down
-     ≤400px  gutter 6vw, lead 6vh
-
-   Only the two macro steps move. The micro steps stay exactly where they are,
-   because a 6px gap between the lines of an item is right at any width — a
-   phone is the same design at a smaller size, not a smaller design.
-   --------------------------------------------------------------------------- */
-
-@media screen and (max-width: 900px) {
-  :root {
-    --page-gutter: 8vw;
+@media (prefers-reduced-motion: no-preference) {
+  /* Content settles in, top to bottom. */
+  .enter > * {
+    animation: settle 600ms var(--ease-paper) backwards;
+    animation-delay: calc(min(sibling-index(), 8) * 45ms);
+  }
+  @supports not (animation-delay: calc(sibling-index() * 1ms)) {
+    .enter > :nth-child(1) {
+      animation-delay: 45ms;
+    }
+    .enter > :nth-child(2) {
+      animation-delay: 90ms;
+    }
+    .enter > :nth-child(3) {
+      animation-delay: 135ms;
+    }
+    .enter > :nth-child(n + 4) {
+      animation-delay: 180ms;
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(10px);
+    }
   }
 
-  .container {
-    max-width: 70vw;
+  /* Objects hop when pointed at, or when their heading is. */
+  .pixel:hover,
+  :has(> .link:hover) > .pixel {
+    animation: hop 480ms steps(1);
   }
-}
-
-@media screen and (max-width: 600px) {
-  :root {
-    --page-gutter: 8vw;
-    --page-lead: 8vh;
-    --space-item: 5vh;
-    --space-section: 8vh;
-    --period-column: 56px;
-  }
-
-  .container {
-    max-width: 100%;
-    margin: 0;
-  }
-
-  .gallery {
-    gap: 6vh;
-  }
-
-  .sketch-download-panel {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto !important;
-    width: 100%;
-    max-width: 100%;
-    padding: 0.5rem 8vw calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  @keyframes hop {
+    0% {
+      transform: translateY(-8.33%);
+    }
+    20% {
+      transform: translateY(-25%);
+    }
+    45% {
+      transform: translateY(-8.33%);
+    }
+    60% {
+      transform: none;
+    }
+    75% {
+      transform: translateY(-8.33%);
+    }
+    90% {
+      transform: none;
+    }
   }
 
-  .sketch-download-option {
-    min-height: 44px;
-    padding: 0.5rem 0;
+  .spark-1,
+  .spark-2 {
+    animation: spark 1.4s steps(1) infinite;
   }
-}
+  .spark-2 {
+    animation-delay: -0.7s;
+  }
+  @keyframes spark {
+    50% {
+      opacity: 0;
+    }
+  }
 
-@media screen and (max-width: 400px) {
-  :root {
-    --page-gutter: 6vw;
-    --page-lead: 6vh;
-    --space-section: 7vh;
+  ::view-transition-old(root) {
+    animation-duration: 140ms;
+  }
+  ::view-transition-new(root) {
+    animation-duration: 240ms;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .preview,
-  .work-bar {
-    transition: none;
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
   }
-}
-/* ---------------------------------------------------------------------
-   Scrollbars: slim and quiet everywhere (page, drawer, code blocks).
-   A 6px rounded thumb on a clear track, no arrow buttons. Neutral grey, so
-   it reads on both themes. Chromium/Safari use the ::-webkit-scrollbar
-   family; Firefox gets the standard thin equivalent. (Chromium ignores the
-   webkit rules once scrollbar-width is set, hence the @supports split.)
-   Elements that hide their scrollbar on purpose (.scribble-toolbar) keep
-   their own, more specific rules.
-   --------------------------------------------------------------------- */
-@supports selector(::-webkit-scrollbar) {
-  *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  *::-webkit-scrollbar-track,
-  *::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  *::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: rgb(128 128 128 / 0.4);
-  }
-  *::-webkit-scrollbar-thumb:hover {
-    background: rgb(128 128 128 / 0.7);
-  }
-  *::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-}
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(128 128 128 / 0.5) transparent;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

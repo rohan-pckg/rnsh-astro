@@ -1,0 +1,43 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import Button from "@/components/ui/Button.astro"
+import Tag from "@/components/ui/Tag.astro"
+import { formatDate } from "@/lib/content"
+
+export interface Props {
+  title: string
+  description: string
+  date: Date
+  /** Shown as a tag, for projects. */
+  kind?: string
+  back: { label: string; href: string }
+}
+
+const { title, description, date, kind, back } = Astro.props
+---
+
+<Layout
+  title={title}
+  description={description}
+  back={{ label: "Go back", href: back.href }}
+>
+  <header class="mb-10">
+    <h1 class="font-medium">{title}</h1>
+    <time datetime={date.toISOString()} class="block text-faint">
+      {formatDate(date)}
+    </time>
+    {
+      kind && (
+        <p class="mt-4">
+          <Tag color="blue">{kind}</Tag>
+        </p>
+      )
+    }
+  </header>
+  <article class="prose">
+    <slot />
+  </article>
+  <p class="mt-14">
+    <Button href={back.href}>{back.label}</Button>
+  </p>
+</Layout>

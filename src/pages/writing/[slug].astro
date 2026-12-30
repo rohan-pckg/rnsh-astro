@@ -1,44 +1,24 @@
 ---
-import ArticleLayout from "@/components/article/ArticleLayout.astro"
-import Layout from "@/layouts/main.astro"
-import { getCollection, render } from "astro:content"
+import Article from "@/layouts/Article.astro"
+import { getWriting } from "@/lib/content"
+import { render } from "astro:content"
 
 export async function getStaticPaths() {
-  const posts = await getCollection("writing")
-  return posts.map((post) => ({
+  return (await getWriting()).map((post) => ({
     params: { slug: post.id },
     props: { post },
   }))
 }
 
 const { post } = Astro.props
-const { Content, headings } = await render(post)
-
-// Posts open in the homepage drawer (Writing hub + the post in the left column).
-// Browsers are sent there straight away; the canonical points at the drawer URL
-// for crawlers, and the full article below stays as a no-JS fallback (and via
-// ?full=1 from the drawer's error state).
-const drawerUrl = `/?page=writing&post=${post.id}`
-
-const wordCount = post.body ? post.body.trim().split(/\s+/).filter(Boolean).length : 0
-const readingTime = Math.max(1, Math.ceil(wordCount / 210))
+const { Content } = await render(post)
 ---
 
-<Layout>
-  <Fragment slot="head">
-    <link rel="canonical" href={drawerUrl} />
-    <script is:inline define:vars={{ drawerUrl }}>
-      if (!/[?&]full=1/.test(location.search)) location.replace(drawerUrl)
-    </script>
-  </Fragment>
-  <ArticleLayout
-    headings={headings}
-    title={post.data.title}
-    description={post.data.description}
-    date={post.data.date}
-    category={post.data.category}
-    readingTime={readingTime}
-  >
-    <Content />
-  </ArticleLayout>
-</Layout>
+<Article
+  title={post.data.title}
+  description={post.data.description}
+  date={post.data.date}
+  back={{ label: "All writing", href: "/writing" }}
+>
+  <Content />
+</Article>

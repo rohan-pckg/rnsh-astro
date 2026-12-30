@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from "astro/types"
+
+/** A link when it has an href, a button otherwise. */
+export interface Props extends HTMLAttributes<"button"> {
+  href?: string
+  /** primary: the one main action. secondary: the rest. ghost: navigation. */
+  variant?: "primary" | "secondary" | "ghost"
+  /** Square, for a single symbol. Needs an aria-label. */
+  icon?: boolean
+}
+
+const {
+  variant = "secondary",
+  icon = false,
+  href,
+  class: className,
+  ...rest
+} = Astro.props
+const classes = ["btn", `btn-${variant}`, icon && "btn-icon", className]
+---
+
+{
+  href === undefined ? (
+    <button type="button" class:list={classes} {...rest}>
+      <slot />
+    </button>
+  ) : (
+    <a href={href} class:list={classes} {...(rest as HTMLAttributes<"a">)}>
+      <slot />
+    </a>
+  )
+}

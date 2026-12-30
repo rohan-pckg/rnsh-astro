@@ -1,0 +1,77 @@
+---
+/** Twelve strings. Run the pointer across them and they ring. */
+---
+
+<svg class="strings" aria-hidden="true"></svg>
+
+<script>
+  import { pluck, scale } from "@/lib/sound"
+
+  const strings = Array.from({ length: 12 }, (_, i) => ({
+    note: scale(i),
+    path: document.createElementNS("http://www.w3.org/2000/svg", "path"),
+    x: 0,
+    /** How far it bends, in px, and where along it. */
+    bend: 0,
+    at: 0,
+    since: 0,
+  }))
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  const svg = document.querySelector<SVGSVGElement>(".strings")!
+  svg.append(...strings.map(({ path }) => path))
+  let height = 0
+  let request = 0
+
+  function draw(now: number) {
+    let moving = false
+    for (const string of strings) {
+      const age = (now - string.since) / 1000
+      const left = string.bend * Math.exp(-age * 3.2)
+      const ringing = Math.abs(left) > 0.3
+      moving ||= ringing
+      string.path.classList.toggle("is-ringing", ringing)
+      const swing = ringing && !still ? left * Math.cos(age * 70) : 0
+      // A curve only reaches halfway to its handle.
+      string.path.setAttribute(
+        "d",
+        `M${string.x} 0Q${string.x + swing * 2} ${string.at} ${string.x} ${height}`
+      )
+    }
+    request = moving ? requestAnimationFrame(draw) : 0
+  }
+
+  new ResizeObserver(() => {
+    height = svg.clientHeight
+    for (const [i, string] of strings.entries())
+      string.x =
+        Math.round(((i + 0.5) / strings.length) * svg.clientWidth) + 0.5
+    draw(performance.now())
+  }).observe(svg)
+
+  let last: number | undefined
+  const follow = (event: PointerEvent) => {
+    const box = svg.getBoundingClientRect()
+    const x = event.clientX - box.left
+    const from = last ?? x
+    last = x
+    const speed = x - from
+    for (const string of strings) {
+      const crossed = from < string.x !== x < string.x
+      const pressed =
+        event.type === "pointerdown" && Math.abs(x - string.x) < 12
+      if (!crossed && !pressed) continue
+      const force = Math.min(1, 0.35 + Math.abs(speed) / 50)
+      string.bend = (speed < 0 ? -1 : 1) * 12 * force
+      string.at = event.clientY - box.top
+      string.since = performance.now()
+      pluck(string.note, 0.35 * force)
+    }
+    if (!request) request = requestAnimationFrame(draw)
+  }
+  const leave = () => (last = undefined)
+  svg.addEventListener("pointerdown", follow)
+  svg.addEventListener("pointermove", follow)
+  svg.addEventListener("pointerleave", leave)
+  svg.addEventListener("pointercancel", leave)
+</script>

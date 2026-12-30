@@ -1,0 +1,259 @@
+---
+/**
+ * A running game at the bottom of every page. Asleep until someone presses
+ * space or taps it; hold for a higher jump.
+ */
+---
+
+<footer class="mt-28">
+  <button type="button" id="dino" class="dino" aria-label="Dinosaur game">
+    <canvas></canvas>
+  </button>
+  <p class="mt-3 flex justify-between gap-4 text-faint">
+    <span id="dino-hint" aria-live="polite">Press space or tap to run</span>
+    <span id="dino-score" class="shrink-0 tabular-nums"></span>
+  </p>
+</footer>
+
+<script>
+  import { runs } from "@/lib/pixels"
+  import { sounds } from "@/lib/sound"
+
+  /** Screen pixels per drawn pixel; every length below is in drawn pixels. */
+  const CELL = 2
+  const GRAVITY = 620
+  const JUMP = 168
+  const DINO_X = 10
+  const GROUND = 6
+
+  const body = [
+    "........xxxxx.",
+    "........x.xxxx",
+    "........xxxxxx",
+    "........xxx...",
+    "x......xxxxx..",
+    "x.....xxxx....",
+    "xx...xxxxxx...",
+    "xxxxxxxxx.x...",
+    ".xxxxxxxx.....",
+    "..xxxxxxx.....",
+    "...xxxxx......",
+    "...xx.xx......",
+  ]
+  const standing = runs([...body, "...x...x......", "...xx..xx....."])
+  const strides = [
+    runs([...body, "...x...xx.....", "...xx........."]),
+    runs([...body, "...xx..x......", ".......xx....."]),
+  ]
+  const small = [
+    "..xx..",
+    "..xx.x",
+    "x.xx.x",
+    "x.xxxx",
+    "xxxx..",
+    "..xx..",
+    "..xx..",
+    "..xx..",
+  ]
+  const tall = [
+    "...xx...",
+    "...xx.x.",
+    "x..xx.x.",
+    "x..xx.x.",
+    "x..xxxx.",
+    "xxxxx...",
+    "...xx...",
+    "...xx...",
+    "...xx...",
+    "...xx...",
+    "...xx...",
+  ]
+  const cacti = [small, tall, small.map((row) => `${row}.${row}`)].map(
+    (rows) => ({ art: runs(rows), width: rows[0].length, height: rows.length })
+  )
+
+  const game = document.getElementById("dino")!
+  const canvas = game.querySelector("canvas")!
+  const context = canvas.getContext("2d")!
+  const hint = document.getElementById("dino-hint")!
+  const scoreboard = document.getElementById("dino-score")!
+
+  let state: "asleep" | "running" | "over" = "asleep"
+  let visible = false
+  /** Height above the ground, and speed upwards. */
+  let lift = 0
+  let rise = 0
+  let distance = 0
+  let speed = 0
+  let score = 0
+  let overAt = 0
+  let nextIn = 0
+  let obstacles: { x: number; cactus: (typeof cacti)[number] }[] = []
+  let request = 0
+  let last = 0
+
+  let best = 0
+  try {
+    best = Number(localStorage.getItem("rnsh-best")) || 0
+  } catch {
+    // Without storage, the best score lasts for this page only.
+  }
+  const showScore = () => {
+    const parts = [best && `Best ${best}`, state !== "asleep" && String(score)]
+    scoreboard.textContent = parts.filter(Boolean).join("  ·  ")
+  }
+
+  function draw() {
+    const { width, height } = canvas
+    const floor = height - GROUND
+    context.clearRect(0, 0, width, height)
+    context.fillStyle = getComputedStyle(canvas).color
+    const stamp = (art: typeof standing, x: number, y: number) => {
+      for (const run of art)
+        context.fillRect(Math.round(x) + run.x, y + run.y, run.width, 1)
+    }
+
+    context.fillRect(0, floor, width, 1)
+    // Pebbles, so standing still and running look different.
+    for (let i = 0; i < width / 23 + 1; i++) {
+      const span = Math.ceil(width / 23 + 1) * 23
+      const x = (((i * 23 - distance) % span) + span) % span
+      context.fillRect(Math.round(x), floor + 2 + (i % 2) * 2, 1 + (i % 3), 1)
+    }
+    for (const { x, cactus } of obstacles)
+      stamp(cactus.art, x, floor - cactus.height)
+    const stride = strides[Math.floor(distance / 11) % 2]
+    stamp(
+      state === "running" && lift === 0 ? stride : standing,
+      DINO_X,
+      floor - standing.at(-1)!.y - 1 - Math.round(lift)
+    )
+  }
+
+  function end() {
+    state = "over"
+    overAt = performance.now()
+    sounds.crash()
+    const record = score > best
+    if (record) {
+      best = score
+      try {
+        localStorage.setItem("rnsh-best", String(best))
+      } catch {
+        // Not saved; still shown until the page closes.
+      }
+    }
+    hint.textContent = record ? "New best! Go again?" : "Ouch. Go again?"
+    showScore()
+  }
+
+  function step(dt: number) {
+    speed = Math.min(250, speed + 2.4 * dt)
+    distance += speed * dt
+    if (lift > 0 || rise > 0) {
+      rise -= GRAVITY * dt
+      lift = Math.max(0, lift + rise * dt)
+      if (lift === 0) rise = 0
+    }
+
+    nextIn -= speed * dt
+    if (nextIn <= 0) {
+      const cactus = cacti[Math.floor(Math.random() * cacti.length)]
+      obstacles.push({ x: canvas.width, cactus })
+      // Always leaves room to land and jump again.
+      nextIn = speed * (0.85 + Math.random() * 1.1)
+    }
+    for (const obstacle of obstacles) obstacle.x -= speed * dt
+    obstacles = obstacles.filter(({ x, cactus }) => x > -cactus.width)
+
+    const points = Math.floor(distance / 12)
+    if (points !== score) {
+      score = points
+      if (score % 100 === 0) sounds.copied()
+      showScore()
+    }
+    // A little forgiving: his tail and the cactus tips don't count.
+    const hit = obstacles.some(
+      ({ x, cactus }) =>
+        x + 1 < DINO_X + 11 &&
+        x + cactus.width - 1 > DINO_X + 3 &&
+        lift < cactus.height - 1
+    )
+    if (hit) end()
+  }
+
+  function frame(now: number) {
+    const dt = Math.max(0, Math.min(0.032, (now - last) / 1000))
+    last = now
+    step(dt)
+    draw()
+    request = state === "running" && visible ? requestAnimationFrame(frame) : 0
+  }
+  function resume() {
+    if (request || state !== "running" || !visible) return
+    last = performance.now()
+    request = requestAnimationFrame(frame)
+  }
+
+  function press() {
+    if (state === "running") {
+      if (lift > 0) return
+      rise = JUMP
+      sounds.jump()
+      return
+    }
+    // A late jump shouldn't start the next round by accident.
+    if (state === "over" && performance.now() - overAt < 450) return
+    state = "running"
+    lift = rise = distance = score = 0
+    speed = 112
+    nextIn = 90
+    obstacles = []
+    hint.textContent = "Space or tap to jump"
+    sounds.jump()
+    showScore()
+    resume()
+  }
+  /** Letting go early makes a short hop. */
+  const release = () => {
+    if (rise > 70) rise = 70
+  }
+
+  game.addEventListener("pointerdown", (event) => {
+    if (event.button === 0) press()
+  })
+  window.addEventListener("pointerup", release)
+
+  window.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return
+    const focus = document.activeElement
+    const mine = focus === game
+    // Never takes keys from something else that is focused, or off screen.
+    if (!visible || !(mine || focus === document.body)) return
+    const jump =
+      event.key === " " ||
+      (event.key === "Enter" && mine) ||
+      (event.key === "ArrowUp" && state === "running")
+    if (!jump) return
+    event.preventDefault()
+    if (!event.repeat) press()
+  })
+  window.addEventListener("keyup", release)
+
+  new ResizeObserver(() => {
+    canvas.width = Math.floor(canvas.clientWidth / CELL)
+    canvas.height = Math.floor(canvas.clientHeight / CELL)
+    draw()
+  }).observe(canvas)
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting
+      resume()
+    },
+    { threshold: 0.6 }
+  ).observe(game)
+  new MutationObserver(draw).observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  })
+  showScore()
+</script>

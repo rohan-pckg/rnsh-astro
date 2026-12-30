@@ -1,67 +1,75 @@
 ---
-import Layout from "@/layouts/main.astro"
-import SiteContainer from "@/components/SiteContainer.astro"
-import AboutTabs from "@/components/about/AboutTabs"
+import Layout from "@/layouts/Layout.astro"
+import { lifeEntries, workRoles } from "@/data/career"
+import Button from "@/components/ui/Button.astro"
+import { contacts, site } from "@/data/site"
 
-const pfp = "/pfp.jpg"
-
-// The About content opens in the homepage drawer now (About hub + the full
-// content in the left column). Browsers are sent there straight away; the
-// canonical points at the drawer URL, and this page stays as a no-JS fallback
-// (and via ?full=1).
-const drawerUrl = "/?page=about&post=full"
+const period = (start: number, end: number | null) => {
+  if (end === null) return `${start} to now`
+  return start === end ? String(start) : `${start} to ${end}`
+}
 ---
 
-<Layout>
-  <Fragment slot="head">
-    <link rel="canonical" href={drawerUrl} />
-    <script is:inline define:vars={{ drawerUrl }}>
-      if (!/[?&]full=1/.test(location.search)) location.replace(drawerUrl)
-    </script>
-  </Fragment>
-  <SiteContainer>
-    <section class="section page-section" aria-labelledby="about-page-heading">
-      <h1 class="title page-title section-break-after" id="about-page-heading">More about me!</h1>
+<Layout title="About" description={`About ${site.name}, ${site.role}.`}>
+  <h1 class="mb-6 font-medium">About</h1>
+  <p class="text-pretty">
+    Based in Mumbai, India, I’m a 23-year-old engineer blending a formal
+    background in Computer Science (B.Tech, 2024) with a passion for front-end
+    architecture and interface design.
+  </p>
+  <p class="mt-6 max-w-[56ch] text-pretty text-muted">
+    I'm currently working as a Software Engineer at Hoora, where I focus on
+    crafting high-fidelity digital experiences. I’m obsessed with the details
+    that often go unnoticed: sharp typography, macro-spacing, and intentional
+    motion.
+  </p>
+  <p class="mt-4 max-w-[56ch] text-pretty text-muted">
+    When I step away from my desk, I'm usually wandering around taking
+    photographs, walking, or overthinking something new.
+  </p>
+  <ul id="contact" class="mt-8 flex flex-wrap gap-3">
+    {
+      contacts.map((contact) => (
+        <li>
+          <Button href={contact.href}>{contact.label}</Button>
+        </li>
+      ))
+    }
+    <li><Button href={site.resume}>Resume</Button></li>
+  </ul>
 
-      <figure class="about-portrait">
-        <img
-          src={pfp}
-          alt="Rohan Singh"
-          width="1440"
-          height="1440"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
-      <p class="title">Rohan Singh</p>
+  <section class="mt-28" aria-labelledby="work-heading">
+    <h2 id="work-heading" class="mb-3.5 text-muted">Work</h2>
+    <ul class="focus-list">
+      {
+        workRoles.map((role) => (
+          <li class="py-3.5 sm:grid sm:grid-cols-[120px_1fr]">
+            <span class="text-faint">
+              {period(role.startYear, role.endYear)}
+            </span>
+            <div>
+              <h3>
+                {role.title} <span class="text-muted">{role.company}</span>
+              </h3>
+              <p class="text-pretty text-muted">{role.blurb}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
-      <p class="body-text">
-        Based in Mumbai, India, I’m a 23-year-old engineer blending a formal
-        background in Computer Science (B.Tech, 2024) with a passion for
-        front-end architecture and interface design. I'm currently working as a
-        Software Engineer at Hoora, where I focus on crafting high-fidelity
-        digital experiences. I’m obsessed with the details that often go
-        unnoticed sharp typography, macro-spacing, and intentional motion.
-      </p>
-
-      <p class="body-text">
-        When I step away from my desk, I'm usually wandering around taking
-        photographs, walking, or overthinking something new.
-      </p>
-
-      <p>
-        <a
-          href="https://drive.google.com/file/d/1-OwRzZ0MiUsGfCJodpC7bJmnpdQbaSHy/view?usp=sharing"
-          target="_blank"
-          rel="noreferrer"
-          class="link"
-          data-sound="navigate"
-        >
-          View Resume
-        </a>
-      </p>
-
-      <AboutTabs client:load />
-    </section>
-  </SiteContainer>
+  <section class="mt-28" aria-labelledby="life-heading">
+    <h2 id="life-heading" class="mb-3.5 text-muted">Life</h2>
+    <ul class="focus-list">
+      {
+        lifeEntries.map((entry) => (
+          <li class="py-3.5 sm:grid sm:grid-cols-[120px_1fr]">
+            <h3 class="text-faint">{entry.period}</h3>
+            <p class="text-pretty">{entry.short}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Layout>

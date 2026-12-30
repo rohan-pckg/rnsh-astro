@@ -1,0 +1,94 @@
+---
+import "@/styles/global.css"
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
+import Dino from "@/components/Dino.astro"
+import Pixel from "@/components/Pixel.astro"
+import Button from "@/components/ui/Button.astro"
+import Controls from "@/components/ui/Controls.astro"
+import { site } from "@/data/site"
+
+export interface Props {
+  /** Page name; leave out on the homepage. */
+  title?: string
+  description?: string
+  /** The arrow at the top; not shown on the homepage. */
+  back?: { label: string; href: string }
+}
+
+const {
+  title,
+  description = site.tagline,
+  back = { label: "Home", href: "/" },
+} = Astro.props
+
+const isHome = Astro.url.pathname === "/"
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="icon" href="/pfp.png" />
+    <link
+      rel="preload"
+      href={geist}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/share.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Runs before first paint so a dark theme never flashes light. Without
+      // a saved choice, follow the system.
+      let theme
+      try {
+        theme = localStorage.getItem("rnsh-theme")
+      } catch {}
+      if (!theme && matchMedia("(prefers-color-scheme: dark)").matches)
+        theme = "dark"
+      if (theme === "dark") document.documentElement.dataset.theme = "dark"
+    </script>
+    <slot name="head" />
+  </head>
+  <body class="font-sans">
+    <a
+      href="#main"
+      class="sr-only z-20 bg-sheet px-3 py-2 focus:not-sr-only focus:fixed"
+    >
+      Skip to content
+    </a>
+    <div class:list={["content", isHome && "content-home"]}>
+      <slot name="behind" />
+      {
+        !isHome && (
+          <header class="mb-14 flex items-center justify-between">
+            <Button
+              icon
+              href={back.href}
+              aria-label={back.label}
+              title={back.label}
+            >
+              <Pixel name="back" size={14} />
+            </Button>
+            <Controls />
+          </header>
+        )
+      }
+      <main id="main" class="enter flex-1">
+        <slot />
+      </main>
+      <Dino />
+    </div>
+  </body>
+</html>

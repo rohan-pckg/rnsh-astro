@@ -1,0 +1,60 @@
+---
+/** Reeds rooted at the bottom. Brush past and they bend, chime and sway. */
+---
+
+<canvas class="piece" data-reeds aria-hidden="true"></canvas>
+
+<script>
+  import { chime, scale } from "@/lib/sound"
+  import { stage, strokes } from "@/lib/stage"
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-reeds]")!
+  const reeds = Array.from({ length: 36 }, (_, i) => ({
+    /** Share of the height; a slow swell from one side to the other. */
+    length: 0.52 + 0.2 * Math.sin(i * 0.42) + 0.06 * Math.sin(i * 1.7),
+    lean: 0,
+    speed: 0,
+  }))
+  const xOf = (i: number) => ((i + 0.5) / reeds.length) * canvas.clientWidth
+
+  const wake = stage(canvas, ({ context, height, dt, ink, blue }) => {
+    let moving = false
+    for (const [i, reed] of reeds.entries()) {
+      // Short reeds are stiffer and settle sooner.
+      const stiff = 60 / reed.length
+      reed.speed += (-reed.lean * stiff - reed.speed * 1.9) * dt
+      reed.lean += reed.speed * dt
+      const active = Math.abs(reed.lean) + Math.abs(reed.speed) / 10
+      moving ||= active > 0.004
+
+      const x = Math.round(xOf(i)) + 0.5
+      const long = reed.length * height
+      const tipX = x + Math.sin(reed.lean) * long
+      const tipY = height - Math.cos(reed.lean) * long
+      context.beginPath()
+      context.moveTo(x, height)
+      context.quadraticCurveTo(x, height - long * 0.55, tipX, tipY)
+      context.strokeStyle = active > 0.06 ? blue : ink
+      context.stroke()
+    }
+    return moving
+  })
+
+  strokes(canvas, (from, to) => {
+    const { clientHeight: height } = canvas
+    const moved = to.x - from.x
+    for (const [i, reed] of reeds.entries()) {
+      const x = xOf(i)
+      const pressed = from === to && Math.abs(x - to.x) < 8
+      const crossed = from.x < x !== to.x < x
+      if ((!crossed && !pressed) || height - to.y > reed.length * height)
+        continue
+      const push = Math.max(-4.5, Math.min(4.5, moved * 0.35))
+      reed.speed += push || 2.5
+      const volume = Math.min(0.09, 0.03 + Math.abs(moved) / 600)
+      // Taller reeds sound lower.
+      chime(scale(Math.round((0.8 - reed.length) * 22)), volume)
+    }
+    wake()
+  })
+</script>

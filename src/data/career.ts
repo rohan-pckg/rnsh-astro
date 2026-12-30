@@ -22,7 +22,7 @@ export type LifeEntry = {
   current?: boolean
   /** Full text (source of truth, always kept). */
   text: string
-  /** Concise one-liner actually rendered in the timeline UI. */
+  /** Concise one-liner. */
   short: string
 }
 
@@ -37,7 +37,7 @@ export type WorkRole = {
    */
   endYear: number | null
   description: string
-  /** Concise one-to-two-line summary rendered under the timeline. */
+  /** Concise one-to-two-line summary. */
   blurb: string
 }
 
@@ -51,7 +51,8 @@ export const lifeEntries: LifeEntry[] = [
   {
     period: "2026",
     text: "Picked up design projects after leaving BunqLabs. Joined an early-stage team as a designer, grew into development work, and had the offer revoked during probation. Received a verbal MERN confirmation and started documenting the journey here.",
-    short: "Design projects, a short design to dev stint, started writing here.",
+    short:
+      "Design projects, a short design to dev stint, started writing here.",
   },
   {
     period: "2025",
@@ -61,7 +62,8 @@ export const lifeEntries: LifeEntry[] = [
   {
     period: "2024",
     text: "Graduated in Computer Science. Placements didn't work out, so started freelancing — mostly design, some development — and joined a small company as a User Experience Designer.",
-    short: "Graduated in CS. Freelanced, then joined a small company as a UX designer.",
+    short:
+      "Graduated in CS. Freelanced, then joined a small company as a UX designer.",
   },
 ]
 
@@ -73,7 +75,8 @@ export const workRoles: WorkRole[] = [
     endYear: null,
     description:
       "Crafting high-fidelity digital experiences. Focused on front-end architecture and interface design — sharp typography, macro-spacing, intentional motion.",
-    blurb: "High-fidelity digital experiences; front-end architecture and interface design.",
+    blurb:
+      "High-fidelity digital experiences; front-end architecture and interface design.",
   },
   {
     title: "Designer",
@@ -82,7 +85,8 @@ export const workRoles: WorkRole[] = [
     endYear: 2026,
     description:
       "Joined an early-stage team in a design role that grew into development work. The offer was revoked during probation — bruising, but instructive.",
-    blurb: "Design role that grew into development. Offer revoked in probation.",
+    blurb:
+      "Design role that grew into development. Offer revoked in probation.",
   },
   {
     title: "Designer",

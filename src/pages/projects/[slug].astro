@@ -1,0 +1,25 @@
+---
+import Article from "@/layouts/Article.astro"
+import { getDesigns } from "@/lib/content"
+import { render } from "astro:content"
+
+export async function getStaticPaths() {
+  return (await getDesigns()).map((design) => ({
+    params: { slug: design.id },
+    props: { design },
+  }))
+}
+
+const { design } = Astro.props
+const { Content } = await render(design)
+---
+
+<Article
+  title={design.data.title}
+  description={design.data.summary}
+  date={design.data.date}
+  kind={design.data.kind}
+  back={{ label: "All design projects", href: "/lab#design" }}
+>
+  <Content />
+</Article>

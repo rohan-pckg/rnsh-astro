@@ -1,0 +1,163 @@
+---
+/** A number picker you spin like a tape measure. */
+---
+
+<div
+  class="ruler"
+  role="slider"
+  tabindex="0"
+  aria-label="Ruler"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="50"
+>
+  <output class="tabular-nums">50</output>
+  <canvas></canvas>
+</div>
+
+<script>
+  import { sounds } from "@/lib/sound"
+
+  const GAP = 12
+  const MAX = 100
+
+  const ruler = document.querySelector<HTMLElement>(".ruler")!
+  const output = ruler.querySelector("output")!
+  const canvas = ruler.querySelector("canvas")!
+  const context = canvas.getContext("2d")!
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  let value = 50
+  let shown = 50
+  /** Marks per second. */
+  let speed = 0
+  /** Where a key press wants to go; dragging clears it. */
+  let target: number | undefined
+  let held: { x: number; time: number } | undefined
+  let request = 0
+  let last = 0
+
+  function draw() {
+    const { width, height } = canvas
+    const scale = devicePixelRatio
+    const middle = width / scale / 2
+    const style = getComputedStyle(ruler)
+    context.setTransform(scale, 0, 0, scale, 0, 0)
+    context.clearRect(0, 0, width, height)
+    const reach = Math.ceil(middle / GAP)
+    const first = Math.max(0, Math.floor(value) - reach)
+    const end = Math.min(MAX, Math.ceil(value) + reach)
+    for (let mark = first; mark <= end; mark++) {
+      const offset = (mark - value) * GAP
+      // Marks swell as they pass under the pointer.
+      const near = Math.exp(-((offset / 38) ** 2))
+      const size = (mark % 10 === 0 ? 26 : 14) + near * 30
+      context.globalAlpha = Math.max(0, 1 - Math.abs(offset) / middle)
+      context.fillStyle = style.color
+      context.fillRect(middle + offset - 0.5, 0, 1, size)
+    }
+    context.globalAlpha = 1
+    context.fillStyle = "#1a4fd0"
+    context.fillRect(middle - 1, 0, 2, 68)
+  }
+
+  function set(next: number) {
+    value = Math.max(0, Math.min(MAX, next))
+    const round = Math.round(value)
+    if (round !== shown) {
+      shown = round
+      output.value = String(round)
+      ruler.ariaValueNow = String(round)
+      sounds.tick()
+    }
+    draw()
+  }
+
+  function glide(now: number) {
+    const dt = Math.max(0, Math.min(0.032, (now - last) / 1000))
+    last = now
+    if (held) {
+      request = 0
+      return
+    }
+    if (target === undefined && Math.abs(speed) > 6) speed *= Math.exp(-3 * dt)
+    else {
+      // Slow enough: let the nearest mark pull it in.
+      const goal = target ?? Math.round(value)
+      speed += ((goal - value) * 260 - speed * 28) * dt
+      if (Math.abs(goal - value) < 0.01 && Math.abs(speed) < 0.1) {
+        speed = 0
+        target = undefined
+        request = 0
+        set(goal)
+        return
+      }
+    }
+    const next = value + speed * dt
+    if (next < 0 || next > MAX) speed = 0
+    set(next)
+    request = requestAnimationFrame(glide)
+  }
+  function start() {
+    if (still) {
+      set(target ?? Math.round(value))
+      target = undefined
+      return
+    }
+    last = performance.now()
+    if (!request) request = requestAnimationFrame(glide)
+  }
+
+  ruler.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return
+    ruler.setPointerCapture(event.pointerId)
+    held = { x: event.clientX, time: event.timeStamp }
+    speed = 0
+    target = undefined
+  })
+  ruler.addEventListener("pointermove", (event) => {
+    if (!held) return
+    const moved = (held.x - event.clientX) / GAP
+    const time = Math.max(1, event.timeStamp - held.time) / 1000
+    speed = speed * 0.6 + (moved / time) * 0.4
+    held = { x: event.clientX, time: event.timeStamp }
+    set(value + moved)
+  })
+  const release = (event: PointerEvent) => {
+    if (!held) return
+    // Held still before letting go: no throw.
+    if (event.timeStamp - held.time > 80) speed = 0
+    // A hard flick travels about thirty marks.
+    speed = Math.max(-90, Math.min(90, speed))
+    held = undefined
+    start()
+  }
+  ruler.addEventListener("pointerup", release)
+  ruler.addEventListener("pointercancel", release)
+  ruler.addEventListener("keydown", (event) => {
+    const from = target ?? shown
+    const next = {
+      ArrowRight: from + 1,
+      ArrowUp: from + 1,
+      ArrowLeft: from - 1,
+      ArrowDown: from - 1,
+      PageUp: from + 10,
+      PageDown: from - 10,
+      Home: 0,
+      End: MAX,
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    target = Math.max(0, Math.min(MAX, next))
+    start()
+  })
+
+  new ResizeObserver(() => {
+    canvas.width = canvas.clientWidth * devicePixelRatio
+    canvas.height = canvas.clientHeight * devicePixelRatio
+    draw()
+  }).observe(canvas)
+  new MutationObserver(draw).observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  })
+</script>

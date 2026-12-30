@@ -2,11 +2,11 @@
 
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "astro/config"
-import react from "@astrojs/react"
 import mdx from "@astrojs/mdx"
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://rnsh-cc.vercel.app",
   vite: {
     plugins: [tailwindcss()],
   },
@@ -20,8 +20,18 @@ export default defineConfig({
       wrap: false,
     },
   },
-  integrations: [
-    react(),
-    mdx(),
-  ],
+  // Old addresses from before the restructure.
+  redirects: {
+    "/blogs": "/writing",
+    "/contact": "/about#contact",
+    "/projects": "/lab#code",
+    "/gallery": "/lab",
+    "/sketchbook": "/lab",
+    "/doodle-lab": "/lab",
+    "/design": "/lab#design",
+    "/design/[slug]": "/projects/[slug]",
+  },
+  devToolbar: { enabled: false },
+  prefetch: { prefetchAll: true },
+  integrations: [mdx()],
 })

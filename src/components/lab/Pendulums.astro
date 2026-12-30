@@ -1,0 +1,64 @@
+---
+/**
+ * Pendulums of slightly different lengths. Let go together, they drift apart
+ * into waves and come back in step.
+ */
+---
+
+<button type="button" class="block size-full" id="pendulums">
+  <span class="sr-only">Let the pendulums go</span>
+  <canvas class="piece" aria-hidden="true"></canvas>
+</button>
+
+<script>
+  import { chime, scale } from "@/lib/sound"
+  import { stage } from "@/lib/stage"
+
+  const COUNT = 15
+  /** Seconds until they are all back in step. */
+  const ROUND = 30
+  const REACH = 0.42
+
+  const button = document.getElementById("pendulums")!
+  const canvas = button.querySelector("canvas")!
+  let time = 0
+  let swinging = false
+
+  const angle = (i: number, at: number) => {
+    // Eases to a stop over the last few seconds of the second round.
+    const left = Math.min(1, (ROUND * 2 - at) / 8)
+    const swings = 14 + (COUNT - 1 - i)
+    return REACH * left * Math.cos((at / ROUND) * swings * Math.PI * 2)
+  }
+
+  const wake = stage(canvas, ({ context, width, height, dt, ink, blue }) => {
+    const before = time
+    if (swinging) time += dt
+    if (time >= ROUND * 2) swinging = false
+    for (let i = 0; i < COUNT; i++) {
+      const x = Math.round(((i + 0.5) / COUNT) * width) + 0.5
+      // Longer ones swing slower, as they should.
+      const long = height * (0.42 + 0.4 * (i / (COUNT - 1)))
+      const lean = swinging ? angle(i, time) : 0
+      const passing = swinging && Math.abs(lean) < 0.07
+      const endX = x + Math.sin(lean) * long
+      const endY = Math.cos(lean) * long
+      context.strokeStyle = context.fillStyle = passing ? blue : ink
+      context.beginPath()
+      context.moveTo(x, 0)
+      context.lineTo(endX, endY)
+      context.stroke()
+      context.fillRect(endX - 3, endY - 3, 6, 6)
+      // Each one sounds as it passes the middle, one way only.
+      if (swinging && angle(i, before) < 0 && lean >= 0)
+        chime(scale(COUNT - 1 - i), 0.035)
+    }
+    return swinging
+  })
+
+  button.addEventListener("click", () => {
+    time = 0
+    swinging = true
+    wake()
+  })
+</script>
