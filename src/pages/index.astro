@@ -1,4 +1,5 @@
 ---
+import pfp from "@/assets/pfp.webp"
 import Layout from "@/layouts/Layout.astro"
 import EntryList from "@/components/EntryList.astro"
 import Pixel from "@/components/Pixel.astro"
@@ -63,7 +64,13 @@ const paths = {
   </script>
   <PixelFall slot="behind" />
   <div class="mb-10 flex items-start justify-between">
-    <Pixel name="dinosaur" size={64} />
+    <img
+      src={pfp.src}
+      alt=""
+      width={pfp.width}
+      height={pfp.height}
+      class="h-16 w-auto"
+    />
     <Controls />
   </div>
   <h1 class="mb-4 text-muted">
