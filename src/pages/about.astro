@@ -2,19 +2,7 @@
 import Layout from "@/layouts/Layout.astro"
 import { lifeEntries, workRoles } from "@/data/career"
 import Button from "@/components/ui/Button.astro"
-import { sized } from "@/lib/content"
 import { contacts, site } from "@/data/site"
-
-const photos = [
-  {
-    src: "https://res.cloudinary.com/ddznytnco/image/upload/v1780612569/588168828_17861161749550924_8301708971962220453_n_fbkf0s.jpg",
-    alt: "Passengers dozing by the window of a train, in black and white",
-  },
-  {
-    src: "https://res.cloudinary.com/ddznytnco/image/upload/v1780612569/588842121_17861161536550924_9053216440401849384_n_afhps8.jpg",
-    alt: "A tabby cat curled up on a red plastic chair in a street at night",
-  },
-]
 
 const period = (start: number, end: number | null) => {
   if (end === null) return `${start} to now`
@@ -39,21 +27,6 @@ const period = (start: number, end: number | null) => {
     When I step away from my desk, I'm usually wandering around taking
     photographs, walking, or overthinking something new.
   </p>
-  <div class="mt-8 flex gap-3">
-    {
-      photos.map((photo) => (
-        <img
-          src={sized(photo.src, 700)}
-          alt={photo.alt}
-          width="1400"
-          height="2489"
-          loading="lazy"
-          decoding="async"
-          class="aspect-[3/4] min-w-0 flex-1 bg-desk object-cover"
-        />
-      ))
-    }
-  </div>
   <ul id="contact" class="mt-8 flex flex-wrap gap-3">
     {
       contacts.map((contact) => (
