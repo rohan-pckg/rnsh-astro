@@ -1,6 +1,6 @@
 ---
 /** Twelve strings. Run the pointer across them, or press A to L, and
- * they ring. Fires `played` with the string's number; a `play` event plays one. */
+ * they ring. */
 ---
 
 <svg class="strings" aria-hidden="true"></svg>
@@ -50,7 +50,7 @@
     draw(performance.now())
   }).observe(svg)
 
-  function ring(i: number, force: number, at: number, side = 1) {
+  function play(i: number, force: number, at: number, side = 1) {
     const string = strings[i]
     string.bend = side * 12 * force
     string.at = at
@@ -58,13 +58,6 @@
     pluck(string.note, 0.35 * force)
     if (!request) request = requestAnimationFrame(draw)
   }
-  const play = (i: number, force: number, at: number, side = 1) => {
-    ring(i, force, at, side)
-    svg.dispatchEvent(new CustomEvent("played", { detail: i }))
-  }
-  svg.addEventListener("play", (event) =>
-    ring((event as CustomEvent<number>).detail, 0.8, height / 2)
-  )
 
   let visible = false
   new IntersectionObserver(([entry]) => {
