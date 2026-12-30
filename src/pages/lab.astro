@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro"
-import DesignList from "@/components/DesignList.astro"
-import EntryList from "@/components/EntryList.astro"
+import ProjectList from "@/components/ProjectList.astro"
 import Pendulums from "@/components/lab/Pendulums.astro"
 import Reeds from "@/components/lab/Reeds.astro"
 import Ripple from "@/components/lab/Ripple.astro"
@@ -10,12 +9,7 @@ import Strings from "@/components/lab/Strings.astro"
 import { getCode, getDesigns } from "@/lib/content"
 
 const designs = await getDesigns()
-const code = (await getCode()).map((project) => ({
-  title: project.data.title,
-  meta: project.data.kind,
-  href: `/projects/${project.id}`,
-  image: project.data.thumbnail,
-}))
+const code = await getCode()
 
 const tabs = [
   { id: "experiments", label: "Experiments" },
@@ -98,7 +92,7 @@ const tabs = [
     aria-labelledby="tab-code"
     class="mt-10"
   >
-    <EntryList items={code} />
+    <ProjectList projects={code} />
   </section>
   <section
     role="tabpanel"
@@ -106,7 +100,7 @@ const tabs = [
     aria-labelledby="tab-design"
     class="mt-10"
   >
-    <DesignList designs={designs} />
+    <ProjectList projects={designs} />
   </section>
 
   {/* Inline so the right tab is chosen before the lists are painted. */}
