@@ -10,6 +10,7 @@ export const colors: Record<string, string> = {
   t: "#f0c89a",
   w: "#f7f3ea",
   s: "#a9a9a4",
+  k: "#161615",
   /** Whatever colour the text around it has. */
   x: "currentColor",
 }
