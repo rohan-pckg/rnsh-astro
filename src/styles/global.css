@@ -463,16 +463,63 @@
 }
 :root[data-intro="done"] .intro {
   pointer-events: none;
-  animation: intro-out 320ms ease forwards;
+  animation: intro-out 260ms ease 300ms forwards;
 }
-.intro span {
-  white-space: pre;
-  animation: intro-word 420ms ease-out calc(200ms + var(--i) * 200ms) backwards;
+/* Letters may fall out of the drawing. */
+.intro svg {
+  overflow: visible;
 }
-@keyframes intro-word {
-  from {
+/* Lands in colour, then turns to ink. */
+.intro-pixel {
+  fill: currentColor;
+  animation: intro-type 240ms steps(1) var(--at) backwards;
+}
+:root[data-intro="done"] .intro-pixel {
+  animation:
+    intro-type 240ms steps(1) var(--at) backwards,
+    intro-drop 340ms cubic-bezier(0.5, 0, 1, 0.6) var(--drop) forwards;
+}
+.intro-cursor {
+  fill: var(--color-blue);
+  opacity: 0;
+  animation: intro-cursor var(--time) steps(1) var(--at);
+}
+.intro-cursor:last-child {
+  animation: intro-blink 500ms steps(1) var(--at) infinite;
+}
+:root[data-intro="done"] .intro-cursor {
+  animation: none;
+}
+@keyframes intro-type {
+  0% {
     opacity: 0;
-    filter: blur(4px);
+  }
+  1% {
+    opacity: 1;
+    fill: var(--hue);
+  }
+}
+@keyframes intro-cursor {
+  0% {
+    opacity: 1;
+  }
+}
+@keyframes intro-blink {
+  0% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+@keyframes intro-drop {
+  from,
+  to {
+    fill: var(--hue);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 @keyframes intro-out {
