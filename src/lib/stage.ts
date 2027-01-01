@@ -36,7 +36,7 @@ export function stage(
       height,
       dt,
       ink: getComputedStyle(canvas).color,
-      accent: dark ? "#ff7033" : "#f2560d",
+      accent: dark ? "#6d96ff" : "#1f5eff",
     })
   }
   function frame(now: number) {

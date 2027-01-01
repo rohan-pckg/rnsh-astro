@@ -13,7 +13,9 @@
   --color-line: light-dark(#e9e8e6, #2a2a28);
   /* Lab pieces at rest. */
   --color-thread: light-dark(#b9b7b1, #55554f);
-  --color-accent: light-dark(#f2560d, #ff7033);
+  --color-accent: light-dark(#1f5eff, #6d96ff);
+  /* Behind white, in both themes. */
+  --color-accent-fill: #1f5eff;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -45,7 +47,7 @@
     font-family: inherit;
   }
   ::selection {
-    background: #f2560d;
+    background: var(--color-accent-fill);
     color: #fff;
   }
   :focus-visible {
@@ -158,11 +160,11 @@
     padding: 0;
   }
   .btn-primary {
-    background: var(--color-ink);
-    color: var(--color-sheet);
+    background: var(--color-accent-fill);
+    color: #fff;
   }
   .btn-primary:hover {
-    background: light-dark(#cf4508, #ff7033);
+    background: #1749cc;
   }
   .btn-secondary {
     border-color: light-dark(#dad9d6, #3a3a37);

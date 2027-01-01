@@ -23,7 +23,7 @@ Set `draft: true` in a post or design file to keep it off the site.
 ## Design
 
 - One ruled 720px column (`.frame` in `src/styles/global.css`) with thin lines between sections. No navbar, no footer, no rounded corners.
-- All text is one size, set once on `body`. Headings start in ink and trail off into gray. Orange (`--color-accent`) is the only accent.
+- All text is one size, set once on `body`. Headings start in ink and trail off into gray. Blue (`--color-accent`) is the only accent.
 - All motion is at the end of `global.css`: pages, tabs and the theme change with the browser's own view transitions, and sections settle in as they are scrolled to. Browsers without them just skip it, and so does anyone who prefers less motion.
 - `src/lib/motion.ts`: `smoothly`, for fading between two states of a page.
 - `src/components/Face.astro`: the square face on the homepage, which blinks and follows the pointer. `public/icon.svg` is the same face for the browser tab.
