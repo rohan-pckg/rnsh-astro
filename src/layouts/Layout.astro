@@ -1,17 +1,26 @@
 ---
 import "@/styles/global.css"
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
-import Footer from "@/components/Footer.astro"
-import Header from "@/components/Header.astro"
+import Button from "@/components/ui/Button.astro"
+import Controls from "@/components/ui/Controls.astro"
+import Icon from "@/components/ui/Icon.astro"
 import { site } from "@/data/site"
 
 export interface Props {
   /** Page name; leave out on the homepage. */
   title?: string
   description?: string
+  /** The arrow at the top; not shown on the homepage. */
+  back?: { label: string; href: string }
 }
 
-const { title, description = site.tagline } = Astro.props
+const {
+  title,
+  description = site.tagline,
+  back = { label: "Home", href: "/" },
+} = Astro.props
+
+const isHome = Astro.url.pathname === "/"
 ---
 
 <!doctype html>
@@ -87,11 +96,24 @@ const { title, description = site.tagline } = Astro.props
       Skip to content
     </a>
     <div class="frame">
-      <Header />
-      <main id="main" class="flex flex-1 flex-col">
+      {
+        !isHome && (
+          <header class="block-pad flex items-center justify-between">
+            <Button
+              icon
+              href={back.href}
+              aria-label={back.label}
+              title={back.label}
+            >
+              <Icon name="back" />
+            </Button>
+            <Controls />
+          </header>
+        )
+      }
+      <main id="main" class="enter">
         <slot />
       </main>
-      <Footer />
     </div>
   </body>
 </html>

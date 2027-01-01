@@ -9,27 +9,26 @@ pnpm dev
 
 ## Pages
 
-| URL                | File                              | Content comes from                                       |
-| ------------------ | --------------------------------- | -------------------------------------------------------- |
-| `/`                | `src/pages/index.astro`           | text in the page, projects and writing                   |
-| `/writing`         | `src/pages/writing/index.astro`   | `src/content/writing/`                                   |
-| `/writing/<slug>`  | `src/pages/writing/[slug].astro`  | one file in `src/content/writing/`                       |
-| `/projects/<slug>` | `src/pages/projects/[slug].astro` | one file in `src/content/design/` or `src/content/code/` |
-| `/about`           | `src/pages/about.astro`           | text in the page, contact links from `src/data/site.ts`  |
-| `/work`            | `src/pages/work.astro`            | `src/content/code/` and `src/content/design/`            |
-| `/lab`             | `src/pages/lab.astro`             | `src/components/lab/`                                    |
+| URL                | File                              | Content comes from                                                                                       |
+| ------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                | `src/pages/index.astro`           | text in the page, projects and writing                                                                   |
+| `/writing`         | `src/pages/writing/index.astro`   | `src/content/writing/`                                                                                   |
+| `/writing/<slug>`  | `src/pages/writing/[slug].astro`  | one file in `src/content/writing/`                                                                       |
+| `/projects/<slug>` | `src/pages/projects/[slug].astro` | one file in `src/content/design/` or `src/content/code/`                                                 |
+| `/about`           | `src/pages/about.astro`           | text in the page, contact links from `src/data/site.ts`                                                  |
+| `/lab`             | `src/pages/lab.astro`             | Experiments from `src/components/lab/`, Code from `src/content/code/`, Design from `src/content/design/` |
 
 Name and contact links live in `src/data/site.ts`.
 Set `draft: true` in a post or design file to keep it off the site.
 
 ## Design
 
-- `src/styles/global.css`: colours, type, layout and all motion. Everything hangs on one ruled 1280px column (`.frame`) with thin lines between sections and no rounded corners.
-- `src/components/Header.astro` and `Footer.astro` are on every page; their links come from `pages` in `src/data/site.ts`.
-- `src/components/SideNav.astro`: the list beside long pages that marks the section being read.
-- `src/components/Rows.astro`: ruled lists, for posts, contacts and facts.
-- `src/components/Art.astro`: one drawing per project, picked by its file name. A new design project needs one here for the homepage.
-- `src/components/ui/`: `Button` (primary for the one main action, secondary, text), `Icon` and small controls.
+- One ruled 720px column (`.frame` in `src/styles/global.css`) with thin lines between sections. No navbar, no footer, no rounded corners.
+- All text is one size, set once on `body`. Headings start in ink and trail off into gray.
+- All motion is at the end of `global.css`: pages, tabs and the theme change with the browser's own view transitions, and sections settle in as they are scrolled to. Browsers without them just skip it, and so does anyone who prefers less motion.
+- `src/lib/motion.ts`: `smoothly`, for fading between two states of a page.
+- `src/components/EntryList.astro`: ruled lists. `src/components/ProjectList.astro`: projects with their pictures.
+- `src/components/ui/`: `Button` (primary for the one main action, secondary, ghost), `Icon` and the sound and theme switches.
 - `src/lib/sound.ts`: the lab's sounds, made in code. On unless the visitor turns them off.
 - `src/lib/stage.ts`: the shared canvas loop and pointer tracking for lab pieces.
 - `public/share.png`: the picture shown when a link to the site is shared.

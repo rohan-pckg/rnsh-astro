@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { post, next } = Astro.props
-const { Content, headings } = await render(post)
+const { Content } = await render(post)
 ---
 
 <Article
@@ -20,7 +20,6 @@ const { Content, headings } = await render(post)
   description={post.data.description}
   date={post.data.date}
   back={{ label: "All writing", href: "/writing" }}
-  headings={headings}
   next={next}
 >
   <Content />

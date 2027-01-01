@@ -24,11 +24,11 @@ export default defineConfig({
   redirects: {
     "/blogs": "/writing",
     "/contact": "/about#contact",
-    "/projects": "/work",
+    "/projects": "/lab#code",
     "/gallery": "/lab",
     "/sketchbook": "/lab",
     "/doodle-lab": "/lab",
-    "/design": "/work",
+    "/design": "/lab#design",
     "/design/[slug]": "/projects/[slug]",
   },
   devToolbar: { enabled: false },

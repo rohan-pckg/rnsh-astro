@@ -1,0 +1,52 @@
+---
+import Button from "@/components/ui/Button.astro"
+import Icon from "@/components/ui/Icon.astro"
+---
+
+{/* Sound and theme, at the top right of every page. */}
+<div class="-mr-2 flex">
+  <Button
+    id="sound-toggle"
+    variant="ghost"
+    icon
+    aria-label="Sound"
+    aria-pressed="true"
+  >
+    <span class="when-on"><Icon name="sound" /></span>
+    <span class="when-off"><Icon name="muted" /></span>
+  </Button>
+  <Button
+    id="theme-toggle"
+    variant="ghost"
+    icon
+    aria-label="Switch between light and dark"
+  >
+    <span class="when-light"><Icon name="moon" /></span>
+    <span class="when-dark"><Icon name="sun" /></span>
+  </Button>
+</div>
+
+<script>
+  import { smoothly } from "@/lib/motion"
+  import { setSound, soundOn, sounds } from "@/lib/sound"
+
+  document.getElementById("theme-toggle")!.addEventListener("click", () => {
+    const root = document.documentElement
+    const next = root.dataset.theme === "dark" ? "light" : "dark"
+    smoothly(() => (root.dataset.theme = next))
+    try {
+      localStorage.setItem("rnsh-theme", next)
+    } catch {
+      // Private windows may refuse; the theme still changes for this page.
+    }
+  })
+
+  const toggle = document.getElementById("sound-toggle")!
+  toggle.ariaPressed = String(soundOn())
+  toggle.addEventListener("click", () => {
+    const on = !soundOn()
+    setSound(on)
+    toggle.ariaPressed = String(on)
+    if (on) sounds.on()
+  })
+</script>

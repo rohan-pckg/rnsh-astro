@@ -1,0 +1,39 @@
+---
+import Icon from "@/components/ui/Icon.astro"
+
+export interface Props {
+  items: {
+    title: string
+    /** A few quiet words on the right: what it is, or when. */
+    meta: string
+    href: string
+    /** Shown beside the list while pointing, where there is room. */
+    image?: string
+  }[]
+}
+
+const { items } = Astro.props
+---
+
+<ul class="rows">
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.href} class="row">
+          <span class="entry-title font-medium">{item.title}</span>
+          <span class="ml-auto shrink-0 text-faint">{item.meta}</span>
+          <Icon name="chevron" size={12} />
+        </a>
+        {item.image && (
+          <img
+            src={item.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="preview"
+          />
+        )}
+      </li>
+    ))
+  }
+</ul>

@@ -5,16 +5,30 @@ import { getCode, getDesigns, nextAfter } from "@/lib/content"
 import { render } from "astro:content"
 
 export async function getStaticPaths() {
-  // The same order as the work page.
-  const projects = [...(await getCode()), ...(await getDesigns())]
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, next: nextAfter(projects, i, "/projects") },
-  }))
+  const designs = await getDesigns()
+  const code = await getCode()
+  return [
+    ...designs.map((project, i) => ({
+      params: { slug: project.id },
+      props: {
+        project,
+        next: nextAfter(designs, i, "/projects"),
+        back: { label: "All design projects", href: "/lab#design" },
+      },
+    })),
+    ...code.map((project, i) => ({
+      params: { slug: project.id },
+      props: {
+        project,
+        next: nextAfter(code, i, "/projects"),
+        back: { label: "All code projects", href: "/lab#code" },
+      },
+    })),
+  ]
 }
 
-const { project, next } = Astro.props
-const { Content, headings } = await render(project)
+const { project, next, back } = Astro.props
+const { Content } = await render(project)
 const { live, repo } =
   project.collection === "code"
     ? project.data
@@ -26,8 +40,7 @@ const { live, repo } =
   description={project.data.summary}
   date={project.data.date}
   kind={project.data.kind}
-  back={{ label: "All work", href: "/work" }}
-  headings={headings}
+  back={back}
   next={next}
 >
   <Content />
