@@ -31,7 +31,7 @@
     return REACH * left * Math.cos((at / ROUND) * swings * Math.PI * 2)
   }
 
-  const wake = stage(canvas, ({ context, width, height, dt, ink, blue }) => {
+  const wake = stage(canvas, ({ context, width, height, dt, ink, accent }) => {
     const before = time
     if (swinging) time += dt
     if (time >= ROUND * 2) swinging = false
@@ -43,7 +43,7 @@
       const passing = swinging && Math.abs(lean) < 0.07
       const endX = x + Math.sin(lean) * long
       const endY = Math.cos(lean) * long
-      context.strokeStyle = context.fillStyle = passing ? blue : ink
+      context.strokeStyle = context.fillStyle = passing ? accent : ink
       context.beginPath()
       context.moveTo(x, 0)
       context.lineTo(endX, endY)

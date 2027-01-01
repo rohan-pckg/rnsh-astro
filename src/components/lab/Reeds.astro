@@ -17,7 +17,7 @@
   }))
   const xOf = (i: number) => ((i + 0.5) / reeds.length) * canvas.clientWidth
 
-  const wake = stage(canvas, ({ context, height, dt, ink, blue }) => {
+  const wake = stage(canvas, ({ context, height, dt, ink, accent }) => {
     let moving = false
     for (const [i, reed] of reeds.entries()) {
       // Short reeds are stiffer and settle sooner.
@@ -34,7 +34,7 @@
       context.beginPath()
       context.moveTo(x, height)
       context.quadraticCurveTo(x, height - long * 0.55, tipX, tipY)
-      context.strokeStyle = active > 0.06 ? blue : ink
+      context.strokeStyle = active > 0.06 ? accent : ink
       context.stroke()
     }
     return moving

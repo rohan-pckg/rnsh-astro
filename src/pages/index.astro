@@ -35,10 +35,18 @@ const writing = (await getWriting()).slice(0, 3).map((post) => ({
   href: `/writing/${post.id}`,
 }))
 
+const linkedin = contacts.find(({ label }) => label === "LinkedIn")!
+/** Email and LinkedIn have buttons at the top. */
+const elsewhere = [
+  ...contacts
+    .filter(({ label }) => label !== "Email" && label !== "LinkedIn")
+    .map(({ label, value, href }) => ({ title: label, meta: value, href })),
+  { title: "Resume", meta: "Google Drive", href: site.resume },
+]
+
 /** Where links from the old site now lead. */
 const paths = {
-  about: "/about",
-  contact: "/about#contact",
+  contact: "/#contact",
   work: "/lab#code",
   writing: "/writing",
   notes: "/writing",
@@ -79,7 +87,7 @@ const paths = {
         data-email={contacts[0].value}
         aria-live="polite">Copy email</Button
       >
-      <Button href="/about">About me</Button>
+      <Button href={linkedin.href}>LinkedIn</Button>
     </div>
   </div>
 
@@ -126,6 +134,15 @@ const paths = {
       >
     </div>
     <EntryList items={writing} />
+  </section>
+
+  <section id="contact" class="section" aria-labelledby="contact-heading">
+    <div class="heading-row">
+      <h2 id="contact-heading" class="heading">
+        Elsewhere. <span>More of me on the internet.</span>
+      </h2>
+    </div>
+    <EntryList items={elsewhere} />
   </section>
 </Layout>
 

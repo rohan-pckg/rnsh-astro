@@ -5,7 +5,7 @@ type Frame = {
   /** Seconds since the last frame; 0 when motion is off. */
   dt: number
   ink: string
-  blue: string
+  accent: string
 }
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -36,7 +36,7 @@ export function stage(
       height,
       dt,
       ink: getComputedStyle(canvas).color,
-      blue: dark ? "#7ea2ff" : "#1a4fd0",
+      accent: dark ? "#ff7033" : "#f2560d",
     })
   }
   function frame(now: number) {

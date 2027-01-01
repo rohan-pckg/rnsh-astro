@@ -13,8 +13,7 @@
   --color-line: light-dark(#e9e8e6, #2a2a28);
   /* Lab pieces at rest. */
   --color-thread: light-dark(#b9b7b1, #55554f);
-  /* His jacket. */
-  --color-blue: light-dark(#1a4fd0, #7ea2ff);
+  --color-accent: light-dark(#f2560d, #ff7033);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -46,11 +45,11 @@
     font-family: inherit;
   }
   ::selection {
-    background: #1a4fd0;
+    background: #f2560d;
     color: #fff;
   }
   :focus-visible {
-    outline: 2px solid var(--color-blue);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
@@ -126,7 +125,7 @@
     transition: border-color 220ms ease;
   }
   .link:hover {
-    border-color: currentColor;
+    border-color: var(--color-accent);
   }
 
   /* ---- Buttons ----------------------------------------------------------- */
@@ -163,7 +162,7 @@
     color: var(--color-sheet);
   }
   .btn-primary:hover {
-    background: light-dark(#3b3a35, #fff);
+    background: light-dark(#cf4508, #ff7033);
   }
   .btn-secondary {
     border-color: light-dark(#dad9d6, #3a3a37);
@@ -209,8 +208,8 @@
     content: "";
     position: absolute;
     inset: auto 0 -1px;
-    height: 1px;
-    background: currentColor;
+    height: 2px;
+    background: var(--color-accent);
     view-transition-name: tab;
   }
 
@@ -237,7 +236,7 @@
       transform 400ms var(--ease-out-soft);
   }
   :is(.row, .more):hover > .icon {
-    color: var(--color-ink);
+    color: var(--color-accent);
     transform: translateX(3px);
   }
   @media (hover: hover) {
@@ -318,7 +317,7 @@
     touch-action: pan-y;
   }
   .strings .is-ringing {
-    stroke: var(--color-blue);
+    stroke: var(--color-accent);
   }
   .ruler {
     display: flex;
@@ -371,7 +370,7 @@
     color: var(--color-ink);
     font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: var(--color-faint);
+    text-decoration-color: var(--color-accent);
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
   }

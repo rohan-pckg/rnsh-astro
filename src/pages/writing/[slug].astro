@@ -1,17 +1,17 @@
 ---
 import Article from "@/layouts/Article.astro"
-import { getWriting, nextAfter } from "@/lib/content"
+import { getWriting } from "@/lib/content"
 import { render } from "astro:content"
 
 export async function getStaticPaths() {
   const posts = await getWriting()
-  return posts.map((post, i) => ({
+  return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post, next: nextAfter(posts, i, "/writing") },
+    props: { post },
   }))
 }
 
-const { post, next } = Astro.props
+const { post } = Astro.props
 const { Content } = await render(post)
 ---
 
@@ -20,7 +20,6 @@ const { Content } = await render(post)
   description={post.data.description}
   date={post.data.date}
   back={{ label: "All writing", href: "/writing" }}
-  next={next}
 >
   <Content />
 </Article>

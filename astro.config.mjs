@@ -23,7 +23,8 @@ export default defineConfig({
   // Old addresses from before the restructure.
   redirects: {
     "/blogs": "/writing",
-    "/contact": "/about#contact",
+    "/contact": "/#contact",
+    "/about": "/",
     "/projects": "/lab#code",
     "/gallery": "/lab",
     "/sketchbook": "/lab",

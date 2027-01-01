@@ -1,33 +1,31 @@
 ---
 import Article from "@/layouts/Article.astro"
 import Button from "@/components/ui/Button.astro"
-import { getCode, getDesigns, nextAfter } from "@/lib/content"
+import { getCode, getDesigns } from "@/lib/content"
 import { render } from "astro:content"
 
 export async function getStaticPaths() {
   const designs = await getDesigns()
   const code = await getCode()
   return [
-    ...designs.map((project, i) => ({
+    ...designs.map((project) => ({
       params: { slug: project.id },
       props: {
         project,
-        next: nextAfter(designs, i, "/projects"),
         back: { label: "All design projects", href: "/lab#design" },
       },
     })),
-    ...code.map((project, i) => ({
+    ...code.map((project) => ({
       params: { slug: project.id },
       props: {
         project,
-        next: nextAfter(code, i, "/projects"),
         back: { label: "All code projects", href: "/lab#code" },
       },
     })),
   ]
 }
 
-const { project, next, back } = Astro.props
+const { project, back } = Astro.props
 const { Content } = await render(project)
 const { live, repo } =
   project.collection === "code"
@@ -41,7 +39,6 @@ const { live, repo } =
   date={project.data.date}
   kind={project.data.kind}
   back={back}
-  next={next}
 >
   <Content />
   {
