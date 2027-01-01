@@ -27,6 +27,7 @@ Set `draft: true` in a post or design file to keep it off the site.
 - All text is one size, set once on `body`. Headings start in ink and trail off into gray.
 - All motion is at the end of `global.css`: pages, tabs and the theme change with the browser's own view transitions, and sections settle in as they are scrolled to. Browsers without them just skip it, and so does anyone who prefers less motion.
 - `src/lib/motion.ts`: `smoothly`, for fading between two states of a page.
+- `src/components/Face.astro`: the square face on the homepage, which blinks and follows the pointer. `public/icon.svg` is the same face for the browser tab.
 - `src/components/EntryList.astro`: ruled lists. `src/components/ProjectList.astro`: projects with their pictures.
 - `src/components/ui/`: `Button` (primary for the one main action, secondary, ghost), `Icon` and the sound and theme switches.
 - `src/lib/sound.ts`: the lab's sounds, made in code. On unless the visitor turns them off.

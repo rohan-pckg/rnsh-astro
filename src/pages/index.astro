@@ -1,10 +1,11 @@
 ---
-import pfp from "@/assets/pfp.webp"
 import Layout from "@/layouts/Layout.astro"
+import Face from "@/components/Face.astro"
 import EntryList from "@/components/EntryList.astro"
 import Strings from "@/components/lab/Strings.astro"
 import Button from "@/components/ui/Button.astro"
 import Controls from "@/components/ui/Controls.astro"
+import Icon from "@/components/ui/Icon.astro"
 import { contacts, site } from "@/data/site"
 import {
   formatMonth,
@@ -62,13 +63,7 @@ const paths = {
   </script>
   <div class="block-pad">
     <div class="mb-10 flex items-start justify-between">
-      <img
-        src={pfp.src}
-        alt=""
-        width={pfp.width}
-        height={pfp.height}
-        class="h-20 w-auto"
-      />
+      <Face />
       <Controls />
     </div>
     <h1 class="heading">
@@ -89,31 +84,47 @@ const paths = {
   </div>
 
   <section class="section" aria-labelledby="lab-heading">
-    <h2 id="lab-heading" class="heading">
-      Lab. <span>Run across the strings to play.</span>
-    </h2>
+    <div class="heading-row">
+      <h2 id="lab-heading" class="heading">
+        Lab. <span>Run across the strings to play.</span>
+      </h2>
+      <a href="/lab" class="more" aria-label="See all: lab"
+        >See all <Icon name="chevron" size={12} /></a
+      >
+    </div>
     <div class="stage mt-6 h-[200px]"><Strings /></div>
-    <div class="mt-5"><Button href="/lab">View more</Button></div>
   </section>
 
   <section class="section" aria-labelledby="design-heading">
-    <h2 id="design-heading" class="heading">
-      Design. <span>Concepts and identities.</span>
-    </h2>
+    <div class="heading-row">
+      <h2 id="design-heading" class="heading">
+        Design. <span>Concepts and identities.</span>
+      </h2>
+      <a href="/lab#design" class="more" aria-label="See all: design"
+        >See all <Icon name="chevron" size={12} /></a
+      >
+    </div>
     <EntryList items={designs} />
   </section>
 
   <section class="section" aria-labelledby="code-heading">
-    <h2 id="code-heading" class="heading">
-      Code. <span>Things I've built.</span>
-    </h2>
+    <div class="heading-row">
+      <h2 id="code-heading" class="heading">
+        Code. <span>Things I've built.</span>
+      </h2>
+    </div>
     <EntryList items={code} />
   </section>
 
   <section class="section" aria-labelledby="writing-heading">
-    <h2 id="writing-heading" class="heading">
-      Writing. <span>Posts and short notes.</span>
-    </h2>
+    <div class="heading-row">
+      <h2 id="writing-heading" class="heading">
+        Writing. <span>Posts and short notes.</span>
+      </h2>
+      <a href="/writing" class="more" aria-label="See all: writing"
+        >See all <Icon name="chevron" size={12} /></a
+      >
+    </div>
     <EntryList items={writing} />
   </section>
 </Layout>

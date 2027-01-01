@@ -1,0 +1,55 @@
+---
+/** A square face. It blinks, follows the pointer and, left alone, looks around. */
+---
+
+<svg class="face" viewBox="0 0 56 56" aria-hidden="true">
+  <rect width="56" height="56" fill="var(--color-ink)"></rect>
+  <g class="face-look" fill="var(--color-sheet)">
+    <rect class="face-eye" x="13" y="23" width="10" height="10"></rect>
+    <rect class="face-eye" x="33" y="23" width="10" height="10"></rect>
+  </g>
+</svg>
+
+<script>
+  const face = document.querySelector<SVGSVGElement>(".face")!
+  const eyes = face.querySelector<SVGGElement>(".face-look")!
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  /** Each way from -1 to 1. */
+  const look = (x: number, y: number) => {
+    eyes.style.transform = `translate(${x * 8}px, ${y * 9}px)`
+  }
+
+  if (!still) {
+    let seen = -Infinity
+    window.addEventListener(
+      "pointermove",
+      ({ clientX, clientY, timeStamp }) => {
+        seen = timeStamp
+        const box = face.getBoundingClientRect()
+        const x = clientX - box.left - box.width / 2
+        const y = clientY - box.top - box.height / 2
+        // Turns quickly for things nearby, and never quite reaches the edge.
+        const distance = Math.hypot(x, y)
+        const pull = distance / (distance + 90) / Math.max(1, distance)
+        look(x * pull, y * pull)
+      },
+      { passive: true }
+    )
+
+    const glances = [
+      [0, 0],
+      [0.8, 0],
+      [-0.7, 0.1],
+      [0.5, 0.7],
+      [0, 0],
+      [-0.5, -0.6],
+    ]
+    let turn = 0
+    setInterval(() => {
+      if (performance.now() - seen < 4000) return
+      const [x, y] = glances[++turn % glances.length]
+      look(x, y)
+    }, 2600)
+  }
+</script>
