@@ -1,56 +1,46 @@
 ---
 import pfp from "@/assets/pfp.webp"
 import Layout from "@/layouts/Layout.astro"
-import EntryList from "@/components/EntryList.astro"
-import Pixel from "@/components/Pixel.astro"
-import PixelFall from "@/components/PixelFall.astro"
+import Art from "@/components/Art.astro"
+import Rows from "@/components/Rows.astro"
+import SideNav from "@/components/SideNav.astro"
 import Strings from "@/components/lab/Strings.astro"
 import Button from "@/components/ui/Button.astro"
-import Controls from "@/components/ui/Controls.astro"
-import { contacts, site } from "@/data/site"
-import {
-  formatMonth,
-  getCode,
-  getDesigns,
-  getWriting,
-  sized,
-} from "@/lib/content"
+import CopyEmail from "@/components/ui/CopyEmail.astro"
+import Icon from "@/components/ui/Icon.astro"
+import SoundToggle from "@/components/ui/SoundToggle.astro"
+import { contacts } from "@/data/site"
+import { formatMonth, getCode, getDesigns, getWriting } from "@/lib/content"
 
-const designs = (await getDesigns()).map((design) => ({
-  title: design.data.title,
-  meta: design.data.kind,
-  href: `/projects/${design.id}`,
-  image: sized(design.data.thumbnail, 560),
-}))
+const designs = await getDesigns()
+/** The drawings are uneven on purpose, like a skyline. */
+const heights = ["lg:h-[300px]", "lg:h-[392px]", "lg:h-[220px]", "lg:h-[332px]"]
 
-const code = (await getCode()).map((project) => ({
-  title: project.data.title,
-  meta: project.data.kind,
-  href: `/projects/${project.id}`,
-  image: project.data.thumbnail,
-}))
-
-const writing = (await getWriting()).slice(0, 3).map((post) => ({
+const writing = await getWriting()
+const posts = writing.slice(0, 3).map((post) => ({
+  lead: formatMonth(post.data.date),
   title: post.data.title,
-  meta: formatMonth(post.data.date),
+  note: post.data.description,
   href: `/writing/${post.id}`,
 }))
+
+const sections = [
+  { id: "grain", label: "Grain" },
+  { id: "writing", label: "Writing" },
+  { id: "lab", label: "Lab" },
+  { id: "contact", label: "Contact" },
+]
 
 /** Where links from the old site now lead. */
 const paths = {
   about: "/about",
   contact: "/about#contact",
-  work: "/lab#code",
+  work: "/work",
   writing: "/writing",
   notes: "/writing",
+  ...Object.fromEntries(writing.map(({ id }) => [id, `/writing/${id}`])),
   ...Object.fromEntries(
-    (await getWriting()).map(({ id }) => [id, `/writing/${id}`])
-  ),
-  ...Object.fromEntries(
-    [...(await getDesigns()), ...(await getCode())].map(({ id }) => [
-      id,
-      `/projects/${id}`,
-    ])
+    [...designs, ...(await getCode())].map(({ id }) => [id, `/projects/${id}`])
   ),
 }
 ---
@@ -62,97 +52,152 @@ const paths = {
     const path = paths[old.get("post")] ?? paths[old.get("page")]
     if (path) location.replace(path)
   </script>
-  <PixelFall slot="behind" />
-  <div class="mb-10 flex items-start justify-between">
+
+  <section class="hero">
+    <div class="enter">
+      <h1 class="title max-w-[20ch] sm:max-w-[24ch]">
+        Hi, I'm Rohan. I design and build software that is simple to use.
+      </h1>
+      <div
+        class="mt-10 max-w-[38em] space-y-7 text-[17px] text-pretty text-muted"
+      >
+        <p>
+          I'm a software engineer at Hoora in Mumbai, working on front-end
+          architecture and interface design.
+        </p>
+        <p>
+          I've designed concepts like <a href="/projects/riji" class="link"
+            >Riji Health</a
+          >, <a href="/projects/monetox" class="link">Monetox</a> and <a
+            href="/projects/tsc"
+            class="link">The Startup Club</a
+          >, and I'm building <a href="/projects/grain" class="link">Grain</a>,
+          an image editor that runs in the browser.
+        </p>
+        <p>
+          I want everything I make to be thoughtful in detail and built to last.
+        </p>
+      </div>
+      <div class="mt-9 flex flex-wrap items-center gap-6">
+        <CopyEmail />
+        <Button href="/about" variant="text">About me</Button>
+      </div>
+    </div>
     <img
       src={pfp.src}
       alt=""
       width={pfp.width}
       height={pfp.height}
-      class="h-16 w-auto"
+      class="self-end justify-self-end max-lg:hidden"
     />
-    <Controls />
-  </div>
-  <h1 class="mb-4 text-muted">
-    <span class="font-medium text-ink">{site.name}</span>, {site.role}
-  </h1>
-  <p class="max-w-[46ch] text-pretty">{site.tagline}</p>
-  <div class="mt-8 flex flex-wrap gap-4">
-    <Button
-      variant="primary"
-      id="copy-email"
-      data-email={contacts[0].value}
-      aria-live="polite">Copy email</Button
-    >
-    <Button href="/about">About me</Button>
-  </div>
-
-  <section class="mt-28" aria-labelledby="lab-heading">
-    <h2 id="lab-heading" class="mb-6">
-      <a href="/lab" class="block w-fit" title="Lab">
-        <Pixel name="flask" />
-        <span class="sr-only">Lab</span>
-      </a>
-    </h2>
-    <div class="stage h-[200px]" data-floor><Strings /></div>
-    <div class="mt-5 flex items-center justify-between gap-4">
-      <Button href="/lab">View more</Button>
-      <p class="text-faint">Run across the strings to play</p>
-    </div>
   </section>
 
-  <section class="mt-28" aria-labelledby="design-heading">
-    <h2 id="design-heading" class="mb-4">
-      <a href="/lab#design" class="block w-fit" title="Design">
-        <Pixel name="easel" />
-        <span class="sr-only">Design</span>
-      </a>
-    </h2>
-    <EntryList items={designs} />
-  </section>
-
-  <section class="mt-28" aria-labelledby="code-heading">
-    <h2 id="code-heading" class="mb-4">
-      <a href="/lab#code" class="block w-fit" title="Code">
-        <Pixel name="computer" />
-        <span class="sr-only">Code</span>
-      </a>
-    </h2>
-    <EntryList items={code} />
-  </section>
-
-  <section class="mt-28" aria-labelledby="writing-heading">
-    <h2 id="writing-heading" class="mb-4">
-      <a href="/writing" class="block w-fit" title="Writing">
-        <Pixel name="pencil" />
-        <span class="sr-only">Writing</span>
-      </a>
-    </h2>
-    <EntryList items={writing} />
-  </section>
-</Layout>
-
-<script>
-  import { sounds } from "@/lib/sound"
-
-  const button = document.querySelector<HTMLButtonElement>("#copy-email")!
-  const label = button.textContent
-  let timer: number | undefined
-
-  button.addEventListener("click", async () => {
-    const email = button.dataset.email!
-    // Keep its size while the words change.
-    button.style.minWidth = `${button.offsetWidth}px`
-    try {
-      await navigator.clipboard.writeText(email)
-      button.textContent = "Copied"
-      sounds.copied()
-    } catch {
-      // Copying is blocked: show the address so it can be copied by hand.
-      button.textContent = email
-      return
+  <section class="cards" aria-label="Design projects">
+    {
+      designs.map((design, i) => (
+        <a href={`/projects/${design.id}`} class="card">
+          <div class:list={["h-[280px] overflow-hidden", heights[i % 4]]}>
+            <Art name={design.id} />
+          </div>
+          <div class="flex flex-1 flex-col px-5 pt-7 pb-8 md:px-8">
+            <h2 class="entry-title w-fit text-lg font-medium tracking-tight">
+              {design.data.title}
+            </h2>
+            <p class="mt-2 mb-10 text-pretty text-faint">
+              {design.data.summary}
+            </p>
+            <span class="btn btn-text mt-auto">
+              {design.data.kind}
+              <Icon name="chevron" size={12} />
+            </span>
+          </div>
+        </a>
+      ))
     }
-    clearTimeout(timer)
-    timer = window.setTimeout(() => (button.textContent = label), 1600)
-  })
-</script>
+  </section>
+
+  <div class="with-side border-t border-line">
+    <div class="side max-lg:hidden">
+      <SideNav label="On this page" items={sections} />
+    </div>
+    <div>
+      <section id="grain" class="section">
+        <h2 class="heading">
+          Grain. <span
+            >An image editor that makes modern photos look like they came off
+            old machines.</span
+          >
+        </h2>
+        <div class="mt-10 grid gap-10 md:grid-cols-[300px_1fr]">
+          <a
+            href="/projects/grain"
+            class="block h-[240px] overflow-hidden"
+            aria-label="Grain"
+            tabindex="-1"><Art name="grain" /></a
+          >
+          <Rows
+            items={[
+              { lead: "01", title: "Looks", note: "Game Boy, Macintosh" },
+              {
+                lead: "02",
+                title: "Effects",
+                note: "Move, adjust or switch off any step",
+              },
+              {
+                lead: "03",
+                title: "Dithering",
+                note: "A few colours, soft gradients",
+              },
+              { lead: "04", title: "Undo", note: "A whole look is one step" },
+            ]}
+          />
+        </div>
+        <div class="mt-9 flex flex-wrap gap-6">
+          <Button href="/projects/grain" variant="text">Read about Grain</Button
+          >
+          <Button href="https://grain-five-kappa.vercel.app/" variant="text"
+            >Open Grain</Button
+          >
+        </div>
+      </section>
+
+      <section id="writing" class="section">
+        <div class="heading-row">
+          <h2 class="heading">
+            Writing. <span>Short notes on tools, people and ideas.</span>
+          </h2>
+          <Button href="/writing" variant="text">See all writing</Button>
+        </div>
+        <div class="mt-8"><Rows items={posts} /></div>
+      </section>
+
+      <section id="lab" class="section">
+        <div class="heading-row">
+          <h2 class="heading">
+            Lab. <span
+              >Small instruments made of lines. Run across the strings to play.</span
+            >
+          </h2>
+          <Button href="/lab" variant="text">See all five</Button>
+        </div>
+        <div class="stage mt-10 h-[260px]"><Strings /></div>
+        <div class="mt-4"><SoundToggle /></div>
+      </section>
+
+      <section id="contact" class="section">
+        <h2 class="heading">
+          Get in touch. <span>Or find me elsewhere.</span>
+        </h2>
+        <div class="mt-8">
+          <Rows
+            items={contacts.map(({ label, value, href }) => ({
+              title: label,
+              note: value,
+              href,
+            }))}
+          />
+        </div>
+      </section>
+    </div>
+  </div>
+</Layout>

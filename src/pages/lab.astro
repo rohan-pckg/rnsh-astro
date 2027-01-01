@@ -1,144 +1,60 @@
 ---
 import Layout from "@/layouts/Layout.astro"
-import ProjectList from "@/components/ProjectList.astro"
+import SideNav from "@/components/SideNav.astro"
+import SoundToggle from "@/components/ui/SoundToggle.astro"
 import Pendulums from "@/components/lab/Pendulums.astro"
 import Reeds from "@/components/lab/Reeds.astro"
 import Ripple from "@/components/lab/Ripple.astro"
 import Ruler from "@/components/lab/Ruler.astro"
 import Strings from "@/components/lab/Strings.astro"
-import { getCode, getDesigns } from "@/lib/content"
 
-const designs = await getDesigns()
-const code = await getCode()
-
-const tabs = [
-  { id: "experiments", label: "Experiments" },
-  { id: "code", label: "Code" },
-  { id: "design", label: "Design" },
+const pieces = [
+  {
+    id: "strings",
+    label: "Strings",
+    hint: "Run across them to play.",
+    Piece: Strings,
+  },
+  { id: "ripple", label: "Ripple", hint: "Touch the sheet.", Piece: Ripple },
+  { id: "reeds", label: "Reeds", hint: "Brush past them.", Piece: Reeds },
+  { id: "ruler", label: "Ruler", hint: "Drag it and let go.", Piece: Ruler },
+  {
+    id: "pendulums",
+    label: "Pendulums",
+    hint: "Click to let them go.",
+    Piece: Pendulums,
+  },
 ]
 ---
 
-<Layout title="Lab" description="Experiments, code and design.">
-  <h1 class="mb-6 font-medium">Lab</h1>
-
-  {/* Without JavaScript the tab row stays hidden and every panel shows. */}
-  <div id="tabs" role="tablist" aria-label="Lab" class="tabs" hidden>
-    {
-      tabs.map((tab) => (
-        <button
-          type="button"
-          role="tab"
-          id={`tab-${tab.id}`}
-          aria-controls={`panel-${tab.id}`}
-          data-tab={tab.id}
-        >
-          {tab.label}
-        </button>
-      ))
-    }
+<Layout title="Lab" description="Small instruments made of lines.">
+  <header class="page-header enter">
+    <h1 class="title">Lab</h1>
+    <p class="mt-4 text-[17px] text-muted">
+      Small instruments made of lines. Every sound is made in the browser.
+    </p>
+    <div class="mt-6"><SoundToggle /></div>
+  </header>
+  <div class="with-side border-t border-line">
+    <div class="side max-lg:hidden">
+      <SideNav label="Pieces" items={pieces} />
+    </div>
+    <div>
+      {
+        pieces.map(({ id, label, hint, Piece }) => (
+          <section id={id} class="section">
+            <h2 class="heading">
+              {label}. <span>{hint}</span>
+              {id === "strings" && (
+                <span class="pointer-coarse:hidden">Or press A to L.</span>
+              )}
+            </h2>
+            <div class="stage mt-8 h-[300px]">
+              <Piece />
+            </div>
+          </section>
+        ))
+      }
+    </div>
   </div>
-
-  <section
-    role="tabpanel"
-    id="panel-experiments"
-    aria-labelledby="tab-experiments"
-    class="mt-10"
-  >
-    <ul class="space-y-14">
-      <li>
-        <div class="stage h-[260px]"><Strings /></div>
-        <p class="mt-4 flex justify-between gap-4">
-          <span>Strings</span>
-          <span class="text-faint"
-            >Run across them<span class="pointer-coarse:hidden"
-              >, or press A to L</span
-            ></span
-          >
-        </p>
-      </li>
-      <li>
-        <div class="stage h-[260px]"><Ripple /></div>
-        <p class="mt-4 flex justify-between gap-4">
-          <span>Ripple</span>
-          <span class="text-faint">Touch the sheet</span>
-        </p>
-      </li>
-      <li>
-        <div class="stage h-[260px]"><Reeds /></div>
-        <p class="mt-4 flex justify-between gap-4">
-          <span>Reeds</span>
-          <span class="text-faint">Brush past</span>
-        </p>
-      </li>
-      <li>
-        <div class="stage h-[260px]"><Ruler /></div>
-        <p class="mt-4 flex justify-between gap-4">
-          <span>Ruler</span>
-          <span class="text-faint">Drag and let go</span>
-        </p>
-      </li>
-      <li>
-        <div class="stage h-[260px]"><Pendulums /></div>
-        <p class="mt-4 flex justify-between gap-4">
-          <span>Pendulums</span>
-          <span class="text-faint">Click to let go</span>
-        </p>
-      </li>
-    </ul>
-  </section>
-  <section
-    role="tabpanel"
-    id="panel-code"
-    aria-labelledby="tab-code"
-    class="mt-10"
-  >
-    <ProjectList projects={code} />
-  </section>
-  <section
-    role="tabpanel"
-    id="panel-design"
-    aria-labelledby="tab-design"
-    class="mt-10"
-  >
-    <ProjectList projects={designs} />
-  </section>
-
-  {/* Inline so the right tab is chosen before the lists are painted. */}
-  <script is:inline>
-    ;(() => {
-      const list = document.getElementById("tabs")
-      const tabs = [...list.querySelectorAll("[data-tab]")]
-
-      const select = (id) => {
-        const active = tabs.find((tab) => tab.dataset.tab === id) ?? tabs[0]
-        for (const tab of tabs) {
-          const on = tab === active
-          tab.setAttribute("aria-selected", String(on))
-          tab.tabIndex = on ? 0 : -1
-          document.getElementById(tab.getAttribute("aria-controls")).hidden =
-            !on
-        }
-        return active
-      }
-      const selectFromUrl = () => select(location.hash.slice(1))
-      const choose = (id) => {
-        history.replaceState(null, "", `#${id}`)
-        return select(id)
-      }
-
-      list.hidden = false
-      selectFromUrl()
-      window.addEventListener("hashchange", selectFromUrl)
-      for (const tab of tabs)
-        tab.addEventListener("click", () => choose(tab.dataset.tab))
-
-      list.addEventListener("keydown", (event) => {
-        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-        if (!step) return
-        event.preventDefault()
-        const next = tabs.indexOf(document.activeElement) + step
-        choose(tabs.at(next % tabs.length).dataset.tab).focus()
-      })
-    })()
-  </script>
 </Layout>

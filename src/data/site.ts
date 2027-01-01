@@ -7,6 +7,13 @@ export const site = {
     "https://drive.google.com/file/d/1-OwRzZ0MiUsGfCJodpC7bJmnpdQbaSHy/view?usp=sharing",
 }
 
+export const pages = [
+  { label: "Work", href: "/work" },
+  { label: "Writing", href: "/writing" },
+  { label: "Lab", href: "/lab" },
+  { label: "About", href: "/about" },
+]
+
 export const contacts = [
   {
     label: "Email",

@@ -1,0 +1,33 @@
+---
+import Button from "@/components/ui/Button.astro"
+import { contacts } from "@/data/site"
+---
+
+<Button
+  variant="primary"
+  id="copy-email"
+  data-email={contacts[0].value}
+  aria-live="polite">Copy email</Button
+>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("#copy-email")!
+  const label = button.textContent
+  let timer: number | undefined
+
+  button.addEventListener("click", async () => {
+    const email = button.dataset.email!
+    // Keep its size while the words change.
+    button.style.minWidth = `${button.offsetWidth}px`
+    try {
+      await navigator.clipboard.writeText(email)
+      button.textContent = "Copied"
+    } catch {
+      // Copying is blocked: show the address so it can be copied by hand.
+      button.textContent = email
+      return
+    }
+    clearTimeout(timer)
+    timer = window.setTimeout(() => (button.textContent = label), 1600)
+  })
+</script>

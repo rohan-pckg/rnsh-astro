@@ -31,12 +31,12 @@ function tone(
   to: number,
   length: number,
   volume: number,
-  { type = "sine" as OscillatorType, delay = 0 } = {}
+  { delay = 0 } = {}
 ) {
   const audioContext = audio()
   if (!audioContext) return
   const start = audioContext.currentTime + delay
-  const oscillator = new OscillatorNode(audioContext, { type, frequency: from })
+  const oscillator = new OscillatorNode(audioContext, { frequency: from })
   const gain = new GainNode(audioContext, { gain: 0 })
   oscillator.frequency.exponentialRampToValueAtTime(to, start + length)
   gain.gain.setValueAtTime(0, start)
@@ -48,16 +48,12 @@ function tone(
 }
 
 export const sounds = {
-  press: () => tone(420, 160, 0.05, 0.12, { type: "triangle" }),
   tick: () => tone(1900, 1300, 0.018, 0.035),
-  copied: () => {
+  /** Says that sound is back. */
+  on: () => {
     tone(660, 660, 0.09, 0.06)
     tone(990, 990, 0.16, 0.06, { delay: 0.08 })
   },
-  jump: () => tone(300, 520, 0.08, 0.05, { type: "triangle" }),
-  crash: () => tone(170, 60, 0.18, 0.1, { type: "triangle" }),
-  light: () => tone(380, 760, 0.12, 0.06),
-  dark: () => tone(620, 280, 0.14, 0.06),
 }
 
 /** Notes of a pentatonic scale from G3 up: any two sound fine together. */

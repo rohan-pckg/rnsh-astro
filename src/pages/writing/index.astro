@@ -1,16 +1,24 @@
 ---
 import Layout from "@/layouts/Layout.astro"
-import EntryList from "@/components/EntryList.astro"
+import Rows from "@/components/Rows.astro"
 import { formatMonth, getWriting } from "@/lib/content"
 
 const items = (await getWriting()).map((post) => ({
+  lead: formatMonth(post.data.date),
   title: post.data.title,
-  meta: formatMonth(post.data.date),
+  note: post.data.description,
   href: `/writing/${post.id}`,
 }))
 ---
 
-<Layout title="Writing" description="Blog posts and short notes.">
-  <h1 class="mb-6 font-medium">Writing</h1>
-  <EntryList items={items} />
+<Layout title="Writing" description="Short notes on tools, people and ideas.">
+  <header class="page-header enter">
+    <h1 class="title">Writing</h1>
+    <p class="mt-4 text-[17px] text-muted">
+      Short notes on tools, people and ideas.
+    </p>
+  </header>
+  <div class="border-t border-line px-5 pt-4 pb-24 md:px-8">
+    <Rows items={items} />
+  </div>
 </Layout>

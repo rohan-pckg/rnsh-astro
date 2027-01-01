@@ -1,28 +1,17 @@
 ---
 import "@/styles/global.css"
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
-import Dino from "@/components/Dino.astro"
-import Intro from "@/components/Intro.astro"
-import Pixel from "@/components/Pixel.astro"
-import Button from "@/components/ui/Button.astro"
-import Controls from "@/components/ui/Controls.astro"
+import Footer from "@/components/Footer.astro"
+import Header from "@/components/Header.astro"
 import { site } from "@/data/site"
 
 export interface Props {
   /** Page name; leave out on the homepage. */
   title?: string
   description?: string
-  /** The arrow at the top; not shown on the homepage. */
-  back?: { label: string; href: string }
 }
 
-const {
-  title,
-  description = site.tagline,
-  back = { label: "Home", href: "/" },
-} = Astro.props
-
-const isHome = Astro.url.pathname === "/"
+const { title, description = site.tagline } = Astro.props
 ---
 
 <!doctype html>
@@ -60,20 +49,6 @@ const isHome = Astro.url.pathname === "/"
         theme = "dark"
       if (theme === "dark") document.documentElement.dataset.theme = "dark"
     </script>
-    <script is:inline define:vars={{ isHome }}>
-      // Greet people who arrive on the homepage, once per visit. Links from
-      // the old site carry a query and are on their way to another page.
-      try {
-        if (
-          isHome &&
-          !/[?&](page|post)=/.test(location.search) &&
-          !sessionStorage.getItem("rnsh-intro") &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches
-        )
-          document.documentElement.dataset.intro = "run"
-        sessionStorage.setItem("rnsh-intro", "seen")
-      } catch {}
-    </script>
     {/* Hold the first paint until the lists are there to animate from. */}
     <link rel="expect" href="#main" blocking="render" />
     <script is:inline>
@@ -83,9 +58,9 @@ const isHome = Astro.url.pathname === "/"
         if (!transition || !url) return
         const clean = (path) => path.replace(/\/$/, "")
         const path = clean(new URL(url).pathname)
-        const title = [...document.querySelectorAll("a.link-row")]
+        const title = [...document.querySelectorAll("a:has(.entry-title)")]
           .find((row) => clean(row.pathname) === path && row.offsetParent)
-          ?.querySelector(".link")
+          ?.querySelector(".entry-title")
         if (!title) return
         title.style.viewTransitionName = "title"
         const reset = () => (title.style.viewTransitionName = "")
@@ -111,28 +86,12 @@ const isHome = Astro.url.pathname === "/"
     >
       Skip to content
     </a>
-    {isHome && <Intro />}
-    <div class:list={["content", isHome && "content-home"]}>
-      <slot name="behind" />
-      {
-        !isHome && (
-          <header class="mb-14 flex items-center justify-between">
-            <Button
-              icon
-              href={back.href}
-              aria-label={back.label}
-              title={back.label}
-            >
-              <Pixel name="back" size={14} />
-            </Button>
-            <Controls />
-          </header>
-        )
-      }
-      <main id="main" class="enter flex-1">
+    <div class="frame">
+      <Header />
+      <main id="main" class="flex flex-1 flex-col">
         <slot />
       </main>
-      <Dino />
+      <Footer />
     </div>
   </body>
 </html>

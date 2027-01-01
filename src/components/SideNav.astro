@@ -1,0 +1,37 @@
+---
+/** Names the sections beside it and marks the one being read. */
+export interface Props {
+  label: string
+  items: { id: string; label: string }[]
+}
+
+const { label, items } = Astro.props
+---
+
+<nav class="side-nav" aria-label={label}>
+  {items.map((item) => <a href={`#${item.id}`}>{item.label}</a>)}
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".side-nav a")]
+  const sections = links.map((link) =>
+    document.getElementById(decodeURIComponent(link.hash.slice(1)))
+  )
+  const mark = () => {
+    const line = innerHeight * 0.35
+    let current = sections.findLastIndex(
+      (section) => section && section.getBoundingClientRect().top < line
+    )
+    // The last section may be too short to ever reach the line.
+    const { scrollHeight } = document.documentElement
+    if (scrollY > 0 && scrollY + innerHeight > scrollHeight - 40)
+      current = links.length - 1
+    for (const [i, link] of links.entries())
+      link.ariaCurrent = i === Math.max(0, current) ? "true" : null
+  }
+  if (links.length) {
+    addEventListener("scroll", mark, { passive: true })
+    addEventListener("resize", mark)
+    mark()
+  }
+</script>

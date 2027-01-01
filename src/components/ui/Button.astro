@@ -1,23 +1,23 @@
 ---
 import type { HTMLAttributes } from "astro/types"
+import Icon from "@/components/ui/Icon.astro"
 
 /** A link when it has an href, a button otherwise. */
 export interface Props extends HTMLAttributes<"button"> {
   href?: string
-  /** primary: the one main action. secondary: the rest. ghost: navigation. */
-  variant?: "primary" | "secondary" | "ghost"
-  /** Square, for a single symbol. Needs an aria-label. */
-  icon?: boolean
+  /** primary: the one main action. secondary: the rest. text: no box. */
+  variant?: "primary" | "secondary" | "text"
+  small?: boolean
 }
 
 const {
   variant = "secondary",
-  icon = false,
+  small = false,
   href,
   class: className,
   ...rest
 } = Astro.props
-const classes = ["btn", `btn-${variant}`, icon && "btn-icon", className]
+const classes = ["btn", `btn-${variant}`, small && "btn-small", className]
 ---
 
 {
@@ -28,6 +28,7 @@ const classes = ["btn", `btn-${variant}`, icon && "btn-icon", className]
   ) : (
     <a href={href} class:list={classes} {...(rest as HTMLAttributes<"a">)}>
       <slot />
+      <Icon name="chevron" size={12} />
     </a>
   )
 }

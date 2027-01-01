@@ -1,9 +1,0 @@
----
-export interface Props {
-  color?: "gray" | "blue" | "red" | "orange" | "green"
-}
-
-const { color = "gray" } = Astro.props
----
-
-<span class:list={["tag", `tag-${color}`]}><slot /></span>
