@@ -277,8 +277,8 @@
 
   /* ---- Face ---------------------------------------------------------------- */
   .face {
-    width: 56px;
-    height: 56px;
+    width: 40px;
+    height: 40px;
   }
   .face-look {
     transition: transform 500ms var(--ease-out-soft);

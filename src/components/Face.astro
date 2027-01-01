@@ -2,11 +2,11 @@
 /** A square face. It blinks, follows the pointer and, left alone, looks around. */
 ---
 
-<svg class="face" viewBox="0 0 56 56" aria-hidden="true">
-  <rect width="56" height="56" fill="var(--color-ink)"></rect>
+<svg class="face" viewBox="0 0 40 40" aria-hidden="true">
+  <rect width="40" height="40" fill="var(--color-ink)"></rect>
   <g class="face-look" fill="var(--color-sheet)">
-    <rect class="face-eye" x="13" y="23" width="10" height="10"></rect>
-    <rect class="face-eye" x="33" y="23" width="10" height="10"></rect>
+    <rect class="face-eye" x="9" y="16" width="8" height="8"></rect>
+    <rect class="face-eye" x="23" y="16" width="8" height="8"></rect>
   </g>
 </svg>
 
@@ -17,7 +17,7 @@
 
   /** Each way from -1 to 1. */
   const look = (x: number, y: number) => {
-    eyes.style.transform = `translate(${x * 8}px, ${y * 9}px)`
+    eyes.style.transform = `translate(${x * 6}px, ${y * 7}px)`
   }
 
   if (!still) {
