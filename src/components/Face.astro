@@ -1,12 +1,14 @@
 ---
-/** A square face. It blinks, follows the pointer and, left alone, looks around. */
+/** A smooth-cornered face with square eyes. It blinks, follows the pointer and, left alone, looks around. */
 ---
 
 <svg class="face" viewBox="0 0 40 40" aria-hidden="true">
-  <rect width="40" height="40" fill="var(--color-accent-fill)"></rect>
+  <path
+    d="M0 20C0 1 1 0 20 0s20 1 20 20-1 20-20 20S0 39 0 20Z"
+    fill="var(--color-accent-fill)"></path>
   <g class="face-look" fill="#fff">
-    <rect class="face-eye" x="9" y="16" width="8" height="8"></rect>
-    <rect class="face-eye" x="23" y="16" width="8" height="8"></rect>
+    <rect class="face-eye" x="9" y="16" width="8" height="8" rx="1.5"></rect>
+    <rect class="face-eye" x="23" y="16" width="8" height="8" rx="1.5"></rect>
   </g>
 </svg>
 

@@ -22,12 +22,12 @@ const { title, description, date, kind, back } = Astro.props
 >
   <header class="block-pad">
     <h1 class="article-title title w-fit">{title}</h1>
-    <p class="mt-3 text-faint">
+    <p class="text-faint">
       {kind}{kind && date && " · "}
       {date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
     </p>
   </header>
-  <div class="block-pad border-t border-line">
+  <div class="panel">
     <article class="prose">
       <slot />
     </article>
@@ -39,7 +39,7 @@ const { title, description, date, kind, back } = Astro.props
       )
     }
   </div>
-  <p class="block-pad border-t border-line">
+  <p class="block-pad">
     <Button href={back.href}>{back.label}</Button>
   </p>
 </Layout>

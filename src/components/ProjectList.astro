@@ -13,14 +13,14 @@ const { projects } = Astro.props
   {
     projects.map((project, i) => (
       <li>
-        <a href={`/projects/${project.id}`} class="block">
+        <a href={`/projects/${project.id}`} class="project">
           {project.data.thumbnail && (
             <img
               src={sized(project.data.thumbnail, 1200)}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"
-              class="aspect-[16/10] w-full bg-desk object-cover"
+              class="aspect-[16/10] w-full bg-sheet object-cover"
             />
           )}
           <span class="mt-3 flex items-baseline justify-between gap-4">

@@ -20,7 +20,7 @@ const tabs = [
 
 <Layout title="Lab" description="Experiments, code and design.">
   <div class="block-pad">
-    <h1 class="title mb-8">Lab</h1>
+    <h1 class="title mb-6">Lab</h1>
 
     {/* Without JavaScript the tab row stays hidden and every panel shows. */}
     <div id="tabs" role="tablist" aria-label="Lab" class="tabs" hidden>
@@ -43,9 +43,9 @@ const tabs = [
       role="tabpanel"
       id="panel-experiments"
       aria-labelledby="tab-experiments"
-      class="mt-10"
+      class="mt-8"
     >
-      <ul class="space-y-16">
+      <ul class="space-y-12">
         <li>
           <div class="stage h-[260px]"><Strings /></div>
           <p class="mt-4 flex justify-between gap-4">
@@ -91,7 +91,7 @@ const tabs = [
       role="tabpanel"
       id="panel-code"
       aria-labelledby="tab-code"
-      class="mt-10"
+      class="mt-8"
     >
       <ProjectList projects={code} />
     </section>
@@ -99,7 +99,7 @@ const tabs = [
       role="tabpanel"
       id="panel-design"
       aria-labelledby="tab-design"
-      class="mt-10"
+      class="mt-8"
     >
       <ProjectList projects={designs} />
     </section>
@@ -112,6 +112,7 @@ const tabs = [
 
       const select = (id) => {
         const active = tabs.find((tab) => tab.dataset.tab === id) ?? tabs[0]
+        list.style.setProperty("--tab", tabs.indexOf(active))
         for (const tab of tabs) {
           const on = tab === active
           tab.setAttribute("aria-selected", String(on))
@@ -123,9 +124,7 @@ const tabs = [
       const selectFromUrl = () => select(location.hash.slice(1))
       const choose = (id) => {
         history.replaceState(null, "", `#${id}`)
-        const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-        if (still || !document.startViewTransition) select(id)
-        else document.startViewTransition(() => select(id))
+        select(id)
       }
 
       list.hidden = false

@@ -4,15 +4,18 @@
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
 
-  --color-desk: light-dark(#f2f1ee, #111110);
-  --color-sheet: light-dark(#fdfdfc, #161615);
+  /* The page, and the panels on it. */
+  --color-desk: light-dark(#f2f2f0, #111110);
+  --color-sheet: light-dark(#fdfdfc, #1b1b1a);
+  /* One step away from either: buttons, pressed rows, lab pieces. */
+  --color-tint: light-dark(rgb(33 32 28 / 0.05), rgb(255 255 255 / 0.06));
+  --color-tint-strong: light-dark(rgb(33 32 28 / 0.1), rgb(255 255 255 / 0.11));
   --color-ink: light-dark(#21201c, #ededea);
   --color-muted: light-dark(#63635e, #a5a5a0);
   /* Dates and other asides. */
-  --color-faint: light-dark(#767670, #85857f);
-  --color-line: light-dark(#e9e8e6, #2a2a28);
+  --color-faint: light-dark(#6b6b65, #92928c);
   /* Lab pieces at rest. */
-  --color-thread: light-dark(#b9b7b1, #55554f);
+  --color-thread: light-dark(#b3b1ab, #5c5c56);
   --color-accent: light-dark(#1f5eff, #6d96ff);
   /* Behind white, in both themes. */
   --color-accent-fill: #1f5eff;
@@ -29,7 +32,7 @@
     color-scheme: dark;
   }
   body {
-    background: var(--color-sheet);
+    background: var(--color-desk);
     color: var(--color-ink);
     /* The only text size on the site. Weight and colour do the rest. */
     font-size: 15px;
@@ -57,38 +60,80 @@
 }
 
 @layer components {
-  /* ---- Shell: one ruled column -------------------------------------------- */
+  /* ---- Smooth corners ------------------------------------------------------ */
+  /* The curve eases into the edge, as on iOS. It reads tighter than a circle,
+     so it gets a larger radius; browsers without it get round corners. */
+  :root {
+    --smooth: 1;
+  }
+  @supports (corner-shape: squircle) {
+    :root {
+      --smooth: 1.5;
+    }
+    .panel,
+    .btn,
+    .row,
+    .stage,
+    .preview,
+    .project,
+    .project > img,
+    .tabs,
+    .tabs > button,
+    .tabs::before,
+    .prose :is(img, pre, blockquote) {
+      corner-shape: squircle;
+    }
+  }
+
+  /* ---- Shell: panels in one column ----------------------------------------- */
   .frame {
-    max-width: 722px;
+    --pad: 18px;
+    max-width: 720px;
     min-height: 100dvh;
     margin-inline: auto;
+    padding: 0 8px 8px;
   }
-  .block-pad,
-  .section {
-    padding: 48px 20px;
+  .block-pad {
+    padding: 32px var(--pad);
+  }
+  .panel {
+    padding: 24px var(--pad);
+    border-radius: calc(24px * var(--smooth));
+    background: var(--color-sheet);
+  }
+  .panel + .panel {
+    margin-top: 8px;
   }
   .section {
-    border-top: 1px solid var(--color-line);
+    scroll-margin-top: 8px;
   }
   header.block-pad {
-    padding-bottom: 32px;
+    padding-block: 24px;
   }
   .block-pad + main > .block-pad:first-child {
-    padding-top: 0;
+    padding-top: 8px;
   }
   @media (width >= 46rem) {
     .frame {
-      border-inline: 1px solid var(--color-line);
+      --pad: 36px;
+      padding-bottom: 48px;
     }
-    .block-pad,
-    .section {
-      padding: 72px 40px;
+    .block-pad {
+      padding-block: 64px 56px;
+    }
+    .panel {
+      padding-block: 36px;
+      border-radius: calc(28px * var(--smooth));
+    }
+    .panel + .panel {
+      margin-top: 12px;
     }
     header.block-pad {
-      padding-bottom: 40px;
+      padding-block: 40px 32px;
     }
     .block-pad + main > .block-pad:first-child {
-      padding-top: 0;
+      padding-top: 16px;
+      padding-bottom: 32px;
     }
   }
 
@@ -101,35 +146,17 @@
   .heading > span {
     color: var(--color-faint);
   }
-  .heading-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-  }
   .more {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 14px;
+    gap: 8px;
     color: var(--color-faint);
     transition: color 220ms ease;
   }
   .more:hover {
     color: var(--color-ink);
   }
-  .link {
-    border-bottom: 1px solid var(--color-faint);
-    color: var(--color-ink);
-    font-weight: 500;
-  }
-  .link {
-    transition: border-color 220ms ease;
-  }
-  .link:hover {
-    border-color: var(--color-accent);
-  }
-
   /* ---- Buttons ----------------------------------------------------------- */
   .icon {
     display: block;
@@ -141,13 +168,12 @@
     justify-content: center;
     height: 36px;
     padding-inline: 16px;
-    border: 1px solid transparent;
+    border-radius: calc(11px * var(--smooth));
     font-weight: 500;
     white-space: nowrap;
     user-select: none;
     transition:
       background-color 220ms ease,
-      border-color 220ms ease,
       color 220ms ease,
       transform 220ms var(--ease-out-soft);
   }
@@ -155,8 +181,7 @@
     transform: scale(0.98);
   }
   .btn-icon {
-    width: 32px;
-    height: 32px;
+    width: 36px;
     padding: 0;
   }
   .btn-primary {
@@ -167,15 +192,16 @@
     background: #1749cc;
   }
   .btn-secondary {
-    border-color: light-dark(#dad9d6, #3a3a37);
+    background: var(--color-tint);
   }
   .btn-secondary:hover {
-    border-color: var(--color-ink);
+    background: var(--color-tint-strong);
   }
   .btn-ghost {
     color: var(--color-faint);
   }
   .btn-ghost:hover {
+    background: var(--color-tint);
     color: var(--color-ink);
   }
   [aria-pressed="true"] > .when-off,
@@ -185,51 +211,63 @@
     display: none;
   }
 
+  /* A pill slides under the chosen tab; the script sets --tab. */
   .tabs {
-    display: flex;
-    gap: 24px;
-    border-bottom: 1px solid var(--color-line);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 360px;
+    padding: 3px;
+    border-radius: calc(12px * var(--smooth));
+    background: var(--color-tint);
     font-weight: 500;
   }
   .tabs[hidden] {
     display: none;
   }
+  .tabs::before {
+    content: "";
+    position: absolute;
+    inset-block: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: calc(9px * var(--smooth));
+    background: light-dark(#fff, #3a3a37);
+    transform: translateX(calc(var(--tab, 0) * 100%));
+    transition: transform 420ms var(--ease-out-soft);
+  }
   .tabs button {
     position: relative;
-    padding-bottom: 12px;
+    height: 34px;
+    border-radius: calc(9px * var(--smooth));
     color: var(--color-faint);
     transition: color 200ms ease;
   }
-  .tabs button:hover {
+  .tabs button:is(:hover, [aria-selected="true"]) {
     color: var(--color-ink);
-  }
-  .tabs button[aria-selected="true"] {
-    color: var(--color-ink);
-  }
-  .tabs button[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--color-accent);
-    view-transition-name: tab;
   }
 
-  /* ---- Ruled rows --------------------------------------------------------- */
-  .heading-row + .rows {
-    margin: 20px 0 -16px;
+  /* ---- Rows ----------------------------------------------------------------- */
+  /* Wider than the text around them, so the words still line up. */
+  .rows {
+    margin: -10px -12px;
+  }
+  * + .rows {
+    margin-top: 10px;
   }
   .rows > li {
     position: relative;
   }
-  .rows > li + li {
-    border-top: 1px solid var(--color-line);
-  }
   .row {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding-block: 16px;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: calc(12px * var(--smooth));
+    transition: background-color 220ms ease;
+  }
+  .row:active {
+    background: var(--color-tint);
   }
   :is(.row, .more) > .icon {
     color: var(--color-faint);
@@ -242,11 +280,8 @@
     transform: translateX(3px);
   }
   @media (hover: hover) {
-    .row > span {
-      transition: opacity 240ms ease;
-    }
-    .rows:has(.row:hover) .row:not(:hover) > span {
-      opacity: 0.5;
+    .row:hover {
+      background: var(--color-tint);
     }
   }
   .preview {
@@ -256,11 +291,12 @@
     .preview {
       position: absolute;
       top: 50%;
-      left: calc(100% + 72px);
+      left: calc(100% + 48px);
       display: block;
       width: 240px;
       aspect-ratio: 16 / 10;
-      background: var(--color-desk);
+      border-radius: calc(14px * var(--smooth));
+      background: var(--color-sheet);
       object-fit: cover;
       object-position: top;
       opacity: 0;
@@ -289,19 +325,23 @@
     transform-origin: center;
   }
 
-  /* Pictures can be as white as the page. */
-  .prose img,
-  .preview,
-  a > img {
-    outline: 1px solid rgb(from var(--color-ink) r g b / 0.08);
-    outline-offset: -1px;
+  .project {
+    display: block;
+    border-radius: calc(18px * var(--smooth));
+  }
+  .project > img {
+    border-radius: inherit;
   }
 
   /* ---- Lab ----------------------------------------------------------------- */
   .stage {
-    border: 1px solid var(--color-line);
+    border-radius: calc(18px * var(--smooth));
+    background: var(--color-sheet);
     overflow: hidden;
     user-select: none;
+  }
+  .panel .stage {
+    background: var(--color-tint);
   }
   .piece {
     display: block;
@@ -398,16 +438,32 @@
     color: var(--color-muted);
   }
   .prose blockquote {
-    padding-left: 1em;
-    border-left: 2px solid var(--color-line);
-    color: var(--color-muted);
+    padding: 0.9em 1.1em;
+    border-radius: calc(14px * var(--smooth));
+    background: var(--color-tint);
+  }
+  .prose blockquote > * + * {
+    margin-top: 0.9em;
+  }
+  .prose img {
+    border-radius: calc(14px * var(--smooth));
+  }
+  /* Keeps white screenshots from melting into the panel. */
+  :root:not([data-theme="dark"]) .prose img {
+    filter: brightness(0.96);
   }
   .prose hr {
-    border-color: var(--color-line);
+    width: 40px;
+    height: 4px;
+    margin-block: 2.2em;
+    border: 0;
+    border-radius: 2px;
+    background: var(--color-tint-strong);
   }
   .prose pre {
-    padding: 1em;
-    border: 1px solid var(--color-line);
+    padding: 1em 1.1em;
+    border-radius: calc(14px * var(--smooth));
+    background: var(--color-tint) !important;
     overflow-x: auto;
   }
   .prose table {
@@ -415,8 +471,7 @@
     overflow-x: auto;
   }
   .prose :is(th, td) {
-    padding: 0.5em 1em 0.5em 0;
-    border-bottom: 1px solid var(--color-line);
+    padding: 0.35em 2em 0.35em 0;
     text-align: left;
   }
   .astro-code,
@@ -445,6 +500,9 @@
   .enter > :first-child > :nth-child(n + 4),
   .enter > :nth-child(n + 2):not(.section) {
     animation-delay: 150ms;
+  }
+  .enter > :first-child > [role="tabpanel"] {
+    animation-delay: 0ms;
   }
   @keyframes settle {
     from {
@@ -481,8 +539,7 @@
     }
   }
 
-  ::view-transition-group(title),
-  ::view-transition-group(tab) {
+  ::view-transition-group(title) {
     animation-duration: 450ms;
     animation-timing-function: var(--ease-out-soft);
   }

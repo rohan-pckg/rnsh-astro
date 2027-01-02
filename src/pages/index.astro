@@ -2,10 +2,10 @@
 import Layout from "@/layouts/Layout.astro"
 import Face from "@/components/Face.astro"
 import EntryList from "@/components/EntryList.astro"
+import Section from "@/components/Section.astro"
 import Strings from "@/components/lab/Strings.astro"
 import Button from "@/components/ui/Button.astro"
 import Controls from "@/components/ui/Controls.astro"
-import Icon from "@/components/ui/Icon.astro"
 import { contacts, site } from "@/data/site"
 import {
   formatMonth,
@@ -90,59 +90,40 @@ const paths = {
     </div>
   </div>
 
-  <section class="section" aria-labelledby="lab-heading">
-    <div class="heading-row">
-      <h2 id="lab-heading" class="heading">
-        Lab. <span>Run across the strings to play.</span>
-      </h2>
-      <a href="/lab" class="more" aria-label="See all: lab"
-        >See all <Icon name="chevron" size={12} /></a
-      >
-    </div>
-    <div class="stage mt-6 h-[200px]"><Strings /></div>
-  </section>
+  <Section
+    id="lab"
+    title="Lab"
+    aside="Run across the strings to play."
+    href="/lab"
+  >
+    <div class="stage mt-5 h-[200px]"><Strings /></div>
+  </Section>
 
-  <section class="section" aria-labelledby="design-heading">
-    <div class="heading-row">
-      <h2 id="design-heading" class="heading">
-        Design. <span>Concepts and identities.</span>
-      </h2>
-      <a href="/lab#design" class="more" aria-label="See all: design"
-        >See all <Icon name="chevron" size={12} /></a
-      >
-    </div>
+  <Section
+    id="design"
+    title="Design"
+    aside="Concepts and identities."
+    href="/lab#design"
+  >
     <EntryList items={designs} />
-  </section>
+  </Section>
 
-  <section class="section" aria-labelledby="code-heading">
-    <div class="heading-row">
-      <h2 id="code-heading" class="heading">
-        Code. <span>Things I've built.</span>
-      </h2>
-    </div>
+  <Section id="code" title="Code" aside="Things I've built.">
     <EntryList items={code} />
-  </section>
+  </Section>
 
-  <section class="section" aria-labelledby="writing-heading">
-    <div class="heading-row">
-      <h2 id="writing-heading" class="heading">
-        Writing. <span>Posts and short notes.</span>
-      </h2>
-      <a href="/writing" class="more" aria-label="See all: writing"
-        >See all <Icon name="chevron" size={12} /></a
-      >
-    </div>
+  <Section
+    id="writing"
+    title="Writing"
+    aside="Posts and short notes."
+    href="/writing"
+  >
     <EntryList items={writing} />
-  </section>
+  </Section>
 
-  <section id="contact" class="section" aria-labelledby="contact-heading">
-    <div class="heading-row">
-      <h2 id="contact-heading" class="heading">
-        Elsewhere. <span>More of me on the internet.</span>
-      </h2>
-    </div>
+  <Section id="contact" title="Elsewhere" aside="More of me on the internet.">
     <EntryList items={elsewhere} />
-  </section>
+  </Section>
 </Layout>
 
 <script>
