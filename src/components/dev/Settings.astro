@@ -1,0 +1,446 @@
+---
+/** A popup for trying out colours, borders and corners on the real pages. */
+import Button from "@/components/ui/Button.astro"
+
+const accents = [
+  { name: "Blue", value: "#1f5eff" },
+  { name: "Violet", value: "#7447f5" },
+  { name: "Pink", value: "#e5397f" },
+  { name: "Orange", value: "#f2560d" },
+  { name: "Green", value: "#12805c" },
+  { name: "Black", value: "#21201c" },
+]
+type Control = {
+  key: string
+  label: string
+  type: "color" | "range" | "checkbox"
+  min?: number
+  max?: number
+  step?: number
+  unit?: string
+}
+const color = (key: string, label: string): Control => ({
+  key,
+  label,
+  type: "color",
+})
+const groups: { title: string; controls: Control[] }[] = [
+  {
+    title: "Colors",
+    controls: [
+      color("accent", "Accent"),
+      color("page", "Page"),
+      color("panel", "Panels"),
+      color("text", "Text"),
+      { key: "tint", label: "Tint", type: "range", min: 0, max: 20, unit: "%" },
+    ],
+  },
+  {
+    title: "Borders",
+    controls: [
+      {
+        key: "border",
+        label: "Thickness",
+        type: "range",
+        min: 0,
+        max: 4,
+        step: 0.5,
+        unit: "px",
+      },
+      color("line", "Color"),
+      { key: "rowLines", label: "Lines between rows", type: "checkbox" },
+    ],
+  },
+  {
+    title: "Corners",
+    controls: [
+      {
+        key: "corners",
+        label: "Roundness",
+        type: "range",
+        min: 0,
+        max: 200,
+        step: 10,
+        unit: "%",
+      },
+      { key: "smooth", label: "iOS smoothing", type: "checkbox" },
+    ],
+  },
+  {
+    title: "Layout",
+    controls: [
+      {
+        key: "textSize",
+        label: "Text size",
+        type: "range",
+        min: 13,
+        max: 20,
+        unit: "px",
+      },
+      {
+        key: "gap",
+        label: "Panel gap",
+        type: "range",
+        min: 0,
+        max: 48,
+        step: 2,
+        unit: "px",
+      },
+      {
+        key: "width",
+        label: "Page width",
+        type: "range",
+        min: 560,
+        max: 1040,
+        step: 20,
+        unit: "px",
+      },
+    ],
+  },
+]
+---
+
+<style is:inline id="settings-css"></style>
+<script is:inline>
+  // Before first paint, so the page never flashes its usual look.
+  document.getElementById("settings-css").textContent =
+    localStorage.getItem("rnsh-settings-css") ?? ""
+</script>
+
+<form id="settings" class="settings" popover="manual" aria-label="Settings">
+  <div class="settings-head">
+    <span class="font-medium">Settings</span>
+    <span class="settings-theme"></span>
+    <button
+      type="button"
+      class="settings-close"
+      popovertarget="settings"
+      popovertargetaction="hide"
+      aria-label="Close">Done</button
+    >
+  </div>
+
+  <div class="settings-body">
+    {
+      groups.map(({ title, controls }) => (
+        <fieldset>
+          <legend>{title}</legend>
+          {title === "Colors" && (
+            <div class="settings-accents">
+              {accents.map(({ name, value }) => (
+                <button
+                  type="button"
+                  data-accent={value}
+                  style={`background:${value}`}
+                  aria-label={`${name} accent`}
+                  title={name}
+                />
+              ))}
+            </div>
+          )}
+          {controls.map(({ key, label, type, min, max, step, unit }) => (
+            <label class:list={["settings-row", `is-${type}`]}>
+              <span>{label}</span>
+              {type !== "checkbox" && <output data-unit={unit} />}
+              <input
+                name={key}
+                type={type}
+                min={min}
+                max={max}
+                step={step}
+                role={type === "checkbox" ? "switch" : undefined}
+              />
+            </label>
+          ))}
+        </fieldset>
+      ))
+    }
+  </div>
+
+  <div class="settings-foot">
+    <Button id="settings-reset">Reset</Button>
+    <Button id="settings-copy" variant="primary">Copy changes</Button>
+  </div>
+</form>
+
+<script>
+  import { defaults, toCss, type Settings } from "@/lib/settings"
+
+  const root = document.documentElement
+  const form = document.querySelector<HTMLFormElement>("#settings")!
+  const sheet = document.querySelector<HTMLStyleElement>("#settings-css")!
+  const inputs = [...form.querySelectorAll<HTMLInputElement>("input")]
+  const swatches = [
+    ...form.querySelectorAll<HTMLButtonElement>("[data-accent]"),
+  ]
+  const theme = () => (root.dataset.theme === "dark" ? "dark" : "light")
+
+  const saved = localStorage.getItem("rnsh-settings")
+  let settings: Settings = {
+    ...structuredClone(defaults),
+    ...(saved && JSON.parse(saved)),
+  }
+
+  /** Puts the current values into the popup. */
+  function show() {
+    form.querySelector(".settings-theme")!.textContent =
+      theme() === "dark" ? "Dark mode" : "Light mode"
+    for (const input of inputs) {
+      const value = settings[input.name as keyof Settings]
+      if (typeof value === "boolean") input.checked = value
+      else
+        input.value = typeof value === "object" ? value[theme()] : String(value)
+      if (input.type === "range") {
+        const [min, max] = [Number(input.min), Number(input.max)]
+        const at = ((input.valueAsNumber - min) / (max - min)) * 100
+        input.style.setProperty("--at", `${at}%`)
+      }
+      const output = input.parentElement!.querySelector("output")
+      if (output) output.value = input.value + (output.dataset.unit ?? "")
+    }
+    for (const swatch of swatches)
+      swatch.ariaPressed = String(swatch.dataset.accent === settings.accent)
+  }
+
+  function apply() {
+    sheet.textContent = toCss(settings)
+    localStorage.setItem("rnsh-settings", JSON.stringify(settings))
+    localStorage.setItem("rnsh-settings-css", sheet.textContent)
+    // Lab canvases redraw, and the popup refreshes, when the theme is set.
+    root.dataset.theme = theme()
+  }
+
+  form.addEventListener("input", ({ target }) => {
+    const input = target as HTMLInputElement
+    const key = input.name as keyof Settings
+    const value =
+      input.type === "checkbox"
+        ? input.checked
+        : input.type === "range"
+          ? input.valueAsNumber
+          : input.value
+    const old = settings[key]
+    settings = {
+      ...settings,
+      [key]: typeof old === "object" ? { ...old, [theme()]: value } : value,
+    }
+    apply()
+  })
+  for (const swatch of swatches)
+    swatch.addEventListener("click", () => {
+      settings = { ...settings, accent: swatch.dataset.accent! }
+      apply()
+    })
+  form.querySelector("#settings-reset")!.addEventListener("click", () => {
+    settings = structuredClone(defaults)
+    apply()
+  })
+
+  const copy = form.querySelector<HTMLButtonElement>("#settings-copy")!
+  copy.addEventListener("click", async () => {
+    const css = toCss(settings)
+    try {
+      if (css) await navigator.clipboard.writeText(css)
+      copy.textContent = css ? "Copied" : "No changes"
+    } catch {
+      copy.textContent = "Copy blocked"
+    }
+    setTimeout(() => (copy.textContent = "Copy changes"), 1600)
+  })
+
+  form.addEventListener("submit", (event) => event.preventDefault())
+  document.addEventListener("keydown", ({ key }) => {
+    if (key === "Escape") form.hidePopover()
+  })
+  // Stays open from page to page.
+  form.addEventListener("toggle", (event) =>
+    sessionStorage.setItem("rnsh-settings-open", event.newState)
+  )
+  new MutationObserver(show).observe(root, { attributeFilter: ["data-theme"] })
+  show()
+  if (sessionStorage.getItem("rnsh-settings-open") === "open")
+    form.showPopover()
+</script>
+
+{/* Outside .frame, so nothing chosen here can make the popup unreadable. */}
+<style is:global>
+  .settings {
+    position: fixed;
+    inset: 16px 16px auto auto;
+    width: 300px;
+    max-height: calc(100dvh - 32px);
+    border: 0;
+    border-radius: 36px;
+    corner-shape: squircle;
+    background: light-dark(#fff, #242423);
+    color: var(--color-ink);
+    box-shadow:
+      0 0 1px rgb(0 0 0 / 0.3),
+      0 16px 48px rgb(0 0 0 / 0.16);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 240ms ease,
+      transform 400ms var(--ease-out-soft),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+  .settings:popover-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .settings:popover-open {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  .settings-head,
+  .settings-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px 12px;
+  }
+  .settings-foot {
+    padding: 12px 20px 20px;
+  }
+  .settings-foot > .btn {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .settings-theme,
+  .settings legend,
+  .settings output {
+    color: var(--color-faint);
+  }
+  .settings-close {
+    margin-left: auto;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+  .settings-body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .settings fieldset + fieldset {
+    margin-top: 16px;
+  }
+  .settings legend {
+    margin-bottom: 4px;
+  }
+  .settings-accents {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 6px;
+  }
+  .settings-accents > button {
+    width: 30px;
+    height: 30px;
+    border-radius: 14px;
+    corner-shape: squircle;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .settings-accents > [aria-pressed="true"] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .settings-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 36px;
+  }
+  .settings output {
+    font-variant-numeric: tabular-nums;
+  }
+  .settings-row.is-range {
+    padding-block: 5px;
+  }
+  .settings-row.is-range > input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 4px;
+    margin-block: 8px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      var(--color-accent-fill) var(--at),
+      var(--color-tint-strong) var(--at)
+    );
+    appearance: none;
+    cursor: pointer;
+  }
+  .settings-row.is-range > output {
+    grid-column: 2 / -1;
+  }
+  .settings ::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 1px rgb(0 0 0 / 0.4),
+      0 1px 4px rgb(0 0 0 / 0.25);
+    appearance: none;
+  }
+  .settings-row.is-color > input {
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .settings ::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .settings ::-webkit-color-swatch {
+    border: 0;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35);
+  }
+  .settings-row.is-checkbox > input {
+    grid-column: 3;
+    width: 42px;
+    height: 26px;
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--color-tint-strong);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 240ms ease;
+  }
+  .settings-row.is-checkbox > input::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    transition: transform 300ms var(--ease-out-soft);
+  }
+  .settings-row.is-checkbox > input:checked {
+    background: var(--color-accent-fill);
+  }
+  .settings-row.is-checkbox > input:checked::before {
+    transform: translateX(16px);
+  }
+  /* A sheet at the bottom, with the page still in view above it. */
+  @media (width < 46rem) {
+    .settings {
+      inset: auto 8px 8px;
+      width: auto;
+      max-height: 52dvh;
+    }
+  }
+</style>

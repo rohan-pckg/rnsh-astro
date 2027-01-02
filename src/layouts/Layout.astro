@@ -21,6 +21,11 @@ const {
 } = Astro.props
 
 const isHome = Astro.url.pathname === "/"
+
+/** For trying out designs locally; never part of the built site. */
+const Settings = import.meta.env.DEV
+  ? (await import("@/components/dev/Settings.astro")).default
+  : undefined
 ---
 
 <!doctype html>
@@ -95,6 +100,7 @@ const isHome = Astro.url.pathname === "/"
     >
       Skip to content
     </a>
+    {Settings && <Settings />}
     <div class="frame">
       {
         !isHome && (

@@ -26,7 +26,7 @@ export function stage(
     const scale = devicePixelRatio
     const width = canvas.clientWidth
     const height = canvas.clientHeight
-    const dark = document.documentElement.dataset.theme === "dark"
+    const { color, accentColor } = getComputedStyle(canvas)
     context.setTransform(scale, 0, 0, scale, 0, 0)
     context.clearRect(0, 0, width, height)
     context.lineWidth = 1
@@ -35,8 +35,8 @@ export function stage(
       width,
       height,
       dt,
-      ink: getComputedStyle(canvas).color,
-      accent: dark ? "#6d96ff" : "#1f5eff",
+      ink: color,
+      accent: accentColor,
     })
   }
   function frame(now: number) {

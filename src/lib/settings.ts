@@ -1,0 +1,108 @@
+type Theme = "light" | "dark"
+type Shade = Record<Theme, string>
+
+export interface Settings {
+  accent: string
+  page: Shade
+  panel: Shade
+  text: Shade
+  line: Shade
+  /** Pixels; 0 is no border. */
+  border: number
+  rowLines: boolean
+  /** Percent of the usual radius. */
+  corners: number
+  smooth: boolean
+  /** Percent of the text colour in tinted surfaces. */
+  tint: number
+  textSize: number
+  gap: number
+  width: number
+}
+
+/** What `global.css` does by itself. */
+export const defaults: Settings = {
+  accent: "#1f5eff",
+  page: { light: "#f2f2f0", dark: "#111110" },
+  panel: { light: "#fdfdfc", dark: "#1b1b1a" },
+  text: { light: "#21201c", dark: "#ededea" },
+  line: { light: "#dddcd8", dark: "#363633" },
+  border: 0,
+  rowLines: false,
+  corners: 100,
+  smooth: true,
+  tint: 5,
+  textSize: 15,
+  gap: 12,
+  width: 720,
+}
+
+/** White or near-black, whichever reads better on the colour. */
+function readableOn(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return light > 0.3 ? "#21201c" : "#fff"
+}
+
+const both = ({ light, dark }: Shade) => `light-dark(${light}, ${dark})`
+
+/** CSS for the settings that differ from the defaults. */
+export function toCss(settings: Settings) {
+  const changed = (key: keyof Settings) =>
+    JSON.stringify(settings[key]) !== JSON.stringify(defaults[key])
+  const frame: string[] = []
+  const rules: string[] = []
+
+  if (changed("accent")) {
+    const { accent } = settings
+    frame.push(
+      `--color-accent-fill: ${accent}`,
+      `--color-accent: light-dark(${accent}, color-mix(in oklab, ${accent}, white 30%))`,
+      `--color-on-accent: ${readableOn(accent)}`
+    )
+  }
+  if (changed("page")) {
+    frame.push(`--color-desk: ${both(settings.page)}`)
+    rules.push(`body { background: ${both(settings.page)}; }`)
+  }
+  if (changed("panel")) frame.push(`--color-sheet: ${both(settings.panel)}`)
+  if (changed("text"))
+    frame.push(
+      `--color-ink: ${both(settings.text)}`,
+      "--color-muted: color-mix(in oklab, var(--color-ink) 75%, var(--color-sheet))",
+      "--color-faint: color-mix(in oklab, var(--color-ink) 68%, var(--color-sheet))",
+      "color: var(--color-ink)"
+    )
+  if (changed("tint"))
+    frame.push(
+      `--color-tint: color-mix(in srgb, var(--color-ink) ${settings.tint}%, transparent)`,
+      `--color-tint-strong: color-mix(in srgb, var(--color-ink) ${settings.tint * 2}%, transparent)`
+    )
+  if (changed("corners") || changed("smooth")) {
+    const smooth = settings.smooth && CSS.supports("corner-shape", "squircle")
+    frame.push(`--smooth: ${(settings.corners / 100) * (smooth ? 1.5 : 1)}`)
+    if (!settings.smooth) rules.push(".frame * { corner-shape: round; }")
+  }
+  if (changed("textSize")) frame.push(`font-size: ${settings.textSize}px`)
+  if (changed("width")) frame.push(`max-width: ${settings.width}px`)
+  if (changed("gap"))
+    rules.push(`.panel + .panel { margin-top: ${settings.gap}px; }`)
+
+  const line = both(settings.line)
+  if (settings.border)
+    rules.push(
+      `.frame :is(.panel, .stage, .btn-secondary, .tabs) { box-shadow: inset 0 0 0 ${settings.border}px ${line}; }`,
+      `.frame :is(.project > img, .prose img, .preview) { outline: ${settings.border}px solid ${line}; outline-offset: -${settings.border}px; }`
+    )
+  if (settings.rowLines)
+    rules.push(
+      `.rows > li + li::before { content: ""; position: absolute; inset: 0 12px auto; height: ${settings.border || 1}px; background: ${line}; }`
+    )
+
+  if (frame.length)
+    rules.unshift(`.frame {\n${frame.map((x) => `  ${x};`).join("\n")}\n}`)
+  return rules.join("\n")
+}

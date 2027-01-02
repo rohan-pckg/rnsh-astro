@@ -19,6 +19,7 @@
   --color-accent: light-dark(#1f5eff, #6d96ff);
   /* Behind white, in both themes. */
   --color-accent-fill: #1f5eff;
+  --color-on-accent: #fff;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -186,10 +187,10 @@
   }
   .btn-primary {
     background: var(--color-accent-fill);
-    color: #fff;
+    color: var(--color-on-accent);
   }
   .btn-primary:hover {
-    background: #1749cc;
+    background: color-mix(in oklab, var(--color-accent-fill), black 18%);
   }
   .btn-secondary {
     background: var(--color-tint);
@@ -337,6 +338,8 @@
   .stage {
     border-radius: calc(18px * var(--smooth));
     background: var(--color-sheet);
+    /* Canvases read the accent from here. */
+    accent-color: var(--color-accent);
     overflow: hidden;
     user-select: none;
   }
