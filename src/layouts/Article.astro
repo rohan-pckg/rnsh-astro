@@ -27,7 +27,7 @@ const { title, description, date, kind, back } = Astro.props
       {date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
     </p>
   </header>
-  <div class="panel">
+  <div class="panel body">
     <article class="prose">
       <slot />
     </article>

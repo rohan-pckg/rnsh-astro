@@ -96,7 +96,7 @@ const paths = {
     aside="Run across the strings to play."
     href="/lab"
   >
-    <div class="stage mt-3 h-[200px]"><Strings /></div>
+    <div class="stage h-[200px]"><Strings /></div>
   </Section>
 
   <Section
@@ -105,7 +105,7 @@ const paths = {
     aside="Concepts and identities."
     href="/lab#design"
   >
-    <EntryList items={designs} />
+    <div class="body"><EntryList items={designs} /></div>
   </Section>
 
   <Section
@@ -115,7 +115,7 @@ const paths = {
     href="/lab#code"
     seeAll={false}
   >
-    <EntryList items={code} />
+    <div class="body"><EntryList items={code} /></div>
   </Section>
 
   <Section
@@ -124,11 +124,11 @@ const paths = {
     aside="Posts and short notes."
     href="/writing"
   >
-    <EntryList items={writing} />
+    <div class="body"><EntryList items={writing} /></div>
   </Section>
 
   <Section id="contact" title="Elsewhere" aside="More of me on the internet.">
-    <EntryList items={elsewhere} />
+    <div class="body"><EntryList items={elsewhere} /></div>
   </Section>
 </Layout>
 

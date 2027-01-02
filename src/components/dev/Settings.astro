@@ -112,7 +112,7 @@ const groups: { title: string; controls: Control[] }[] = [
 <script is:inline>
   // Before first paint, so the page never flashes its usual look.
   document.getElementById("settings-css").textContent =
-    localStorage.getItem("rnsh-design-css") ?? ""
+    localStorage.getItem("rnsh-design-2-css") ?? ""
 </script>
 
 <form id="settings" class="settings" popover="manual" aria-label="Settings">
@@ -183,7 +183,7 @@ const groups: { title: string; controls: Control[] }[] = [
   ]
   const theme = () => (root.dataset.theme === "dark" ? "dark" : "light")
 
-  const saved = localStorage.getItem("rnsh-design")
+  const saved = localStorage.getItem("rnsh-design-2")
   let settings: Settings = {
     ...structuredClone(defaults),
     ...(saved && JSON.parse(saved)),
@@ -212,8 +212,8 @@ const groups: { title: string; controls: Control[] }[] = [
 
   function apply() {
     sheet.textContent = toCss(settings)
-    localStorage.setItem("rnsh-design", JSON.stringify(changes(settings)))
-    localStorage.setItem("rnsh-design-css", sheet.textContent)
+    localStorage.setItem("rnsh-design-2", JSON.stringify(changes(settings)))
+    localStorage.setItem("rnsh-design-2-css", sheet.textContent)
     // Lab canvases redraw, and the popup refreshes, when the theme is set.
     root.dataset.theme = theme()
   }

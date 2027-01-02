@@ -20,10 +20,17 @@ const tabs = [
 
 <Layout title="Lab" description="Experiments, code and design.">
   <div class="block-pad">
-    <h1 class="title mb-6">Lab</h1>
+    <h1 class="title mb-5">Lab</h1>
 
     {/* Without JavaScript the tab row stays hidden and every panel shows. */}
-    <div id="tabs" role="tablist" aria-label="Lab" class="tabs" hidden>
+    <div
+      id="tabs"
+      role="tablist"
+      aria-label="Lab"
+      class="tabs"
+      data-fluid
+      hidden
+    >
       {
         tabs.map((tab) => (
           <button
@@ -33,7 +40,7 @@ const tabs = [
             aria-controls={`panel-${tab.id}`}
             data-tab={tab.id}
           >
-            {tab.label}
+            <span data-label={tab.label}>{tab.label}</span>
           </button>
         ))
       }
@@ -43,46 +50,46 @@ const tabs = [
       role="tabpanel"
       id="panel-experiments"
       aria-labelledby="tab-experiments"
-      class="mt-8"
+      class="mt-5"
     >
-      <ul class="space-y-12">
-        <li>
+      <ul class="space-y-5">
+        <li class="panel">
           <div class="stage h-[260px]"><Strings /></div>
-          <p class="mt-4 flex justify-between gap-4">
-            <span class="font-medium">Strings</span>
-            <span class="text-faint"
+          <p class="strip">
+            <span class="font-medium text-ink">Strings</span>
+            <span
               >Run across them<span class="pointer-coarse:hidden"
                 >, or press A to L</span
               ></span
             >
           </p>
         </li>
-        <li>
+        <li class="panel">
           <div class="stage h-[260px]"><Ripple /></div>
-          <p class="mt-4 flex justify-between gap-4">
-            <span class="font-medium">Ripple</span>
-            <span class="text-faint">Touch the sheet</span>
+          <p class="strip">
+            <span class="font-medium text-ink">Ripple</span>
+            <span>Touch the sheet</span>
           </p>
         </li>
-        <li>
+        <li class="panel">
           <div class="stage h-[260px]"><Reeds /></div>
-          <p class="mt-4 flex justify-between gap-4">
-            <span class="font-medium">Reeds</span>
-            <span class="text-faint">Brush past</span>
+          <p class="strip">
+            <span class="font-medium text-ink">Reeds</span>
+            <span>Brush past</span>
           </p>
         </li>
-        <li>
+        <li class="panel">
           <div class="stage h-[260px]"><Ruler /></div>
-          <p class="mt-4 flex justify-between gap-4">
-            <span class="font-medium">Ruler</span>
-            <span class="text-faint">Drag and let go</span>
+          <p class="strip">
+            <span class="font-medium text-ink">Ruler</span>
+            <span>Drag and let go</span>
           </p>
         </li>
-        <li>
+        <li class="panel">
           <div class="stage h-[260px]"><Pendulums /></div>
-          <p class="mt-4 flex justify-between gap-4">
-            <span class="font-medium">Pendulums</span>
-            <span class="text-faint">Click to let go</span>
+          <p class="strip">
+            <span class="font-medium text-ink">Pendulums</span>
+            <span>Click to let go</span>
           </p>
         </li>
       </ul>
@@ -91,7 +98,7 @@ const tabs = [
       role="tabpanel"
       id="panel-code"
       aria-labelledby="tab-code"
-      class="mt-8"
+      class="mt-5"
     >
       <ProjectList projects={code} />
     </section>
@@ -99,7 +106,7 @@ const tabs = [
       role="tabpanel"
       id="panel-design"
       aria-labelledby="tab-design"
-      class="mt-8"
+      class="mt-5"
     >
       <ProjectList projects={designs} />
     </section>
@@ -110,6 +117,12 @@ const tabs = [
       const list = document.getElementById("tabs")
       const tabs = [...list.querySelectorAll("[data-tab]")]
 
+      // Where the pill sits.
+      const mark = () => {
+        const tab = tabs.find((tab) => tab.ariaSelected === "true")
+        list.style.setProperty("--tab-x", `${tab.offsetLeft}px`)
+        list.style.setProperty("--tab-w", `${tab.offsetWidth}px`)
+      }
       const select = (id) => {
         const active = tabs.find((tab) => tab.dataset.tab === id) ?? tabs[0]
         for (const tab of tabs) {
@@ -119,17 +132,19 @@ const tabs = [
           document.getElementById(tab.getAttribute("aria-controls")).hidden =
             !on
         }
+        mark()
       }
       const selectFromUrl = () => select(location.hash.slice(1))
       const choose = (id) => {
         history.replaceState(null, "", `#${id}`)
-        const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-        if (still || !document.startViewTransition) select(id)
-        else document.startViewTransition(() => select(id))
+        list.dataset.ready = ""
+        select(id)
       }
 
       list.hidden = false
       selectFromUrl()
+      const resized = new ResizeObserver(mark)
+      for (const tab of tabs) resized.observe(tab)
       window.addEventListener("hashchange", selectFromUrl)
       for (const tab of tabs)
         tab.addEventListener("click", () => choose(tab.dataset.tab))

@@ -24,19 +24,19 @@ export interface Settings {
 /** What `global.css` does by itself. */
 export const defaults: Settings = {
   accent: "#1f5eff",
-  page: { light: "#f2f2f0", dark: "#111110" },
-  panel: { light: "#fdfdfc", dark: "#1b1b1a" },
-  text: { light: "#21201c", dark: "#ededea" },
-  line: { light: "#dddcd8", dark: "#363633" },
-  border: 0,
+  page: { light: "#fafafa", dark: "#171717" },
+  panel: { light: "#fafafa", dark: "#171717" },
+  text: { light: "#171717", dark: "#f5f5f5" },
+  line: { light: "#dedede", dark: "#2a2a2a" },
+  border: 1,
   rowLines: false,
   corners: 0,
   smooth: true,
-  tint: 5,
+  tint: 4,
   textSize: 15,
   gap: 28,
   padding: 20,
-  width: 720,
+  width: 736,
 }
 
 /** White or near-black, whichever reads better on the colour. */
@@ -91,7 +91,7 @@ export function toCss(settings: Settings) {
   if (changed("tint"))
     frame.push(
       `--color-tint: color-mix(in srgb, var(--color-ink) ${settings.tint}%, transparent)`,
-      `--color-tint-strong: color-mix(in srgb, var(--color-ink) ${settings.tint * 2}%, transparent)`
+      `--color-tint-strong: color-mix(in srgb, var(--color-ink) ${settings.tint * 1.75}%, transparent)`
     )
   if (settings.corners) {
     const smooth = settings.smooth && CSS.supports("corner-shape", "squircle")
@@ -101,9 +101,10 @@ export function toCss(settings: Settings) {
     rules.push(
       `.panel { border-radius: ${radius(1)}; }`,
       `.section > .panel { border-top-left-radius: 0; }`,
+      `.panel:not(:has(.rows)) { overflow: hidden; }`,
       `.label { border-radius: ${radius(0.5)} ${radius(0.5)} 0 0; }`,
-      `.frame :is(.stage, .project > img, .prose :is(img, pre, blockquote), .preview) { border-radius: ${radius(0.6)}; }`,
-      `.frame :is(.btn, .row) { border-radius: ${radius(0.4)}; }`
+      `.frame :is(.prose :is(img, pre, blockquote), .preview) { border-radius: ${radius(0.6)}; }`,
+      `.frame :is(.btn, .row), .frame .tabs::after, .frame [data-fluid]::before { border-radius: ${radius(0.4)}; }`
     )
     if (smooth) rules.push(".frame * { corner-shape: squircle; }")
   }
@@ -111,16 +112,17 @@ export function toCss(settings: Settings) {
   if (changed("width")) frame.push(`max-width: ${settings.width}px`)
   if (changed("padding")) {
     frame.push(`--pad: ${settings.padding}px`)
-    rules.push(`.panel { padding-block: ${settings.padding - 4}px; }`)
+    rules.push(`.body { padding-block: ${settings.padding - 4}px; }`)
   }
   if (changed("gap"))
     rules.push(`.section + .section { margin-top: ${settings.gap}px; }`)
 
   const line = both(settings.line)
-  if (settings.border)
-    rules.push(
-      `.frame :is(.panel, .stage, .btn-secondary) { box-shadow: inset 0 0 0 ${settings.border}px ${line}; }`,
-      `.frame :is(.project > img, .prose img, .preview) { outline: ${settings.border}px solid ${line}; outline-offset: -${settings.border}px; }`
+  if (changed("border")) frame.push(`--line-width: ${settings.border}px`)
+  if (changed("line"))
+    frame.push(
+      `--color-line: ${line}`,
+      "--color-line-soft: color-mix(in srgb, var(--color-line) 50%, var(--color-sheet))"
     )
   if (settings.rowLines)
     rules.push(

@@ -24,18 +24,20 @@ const Label = href ? "a" : "span"
     </Label>
   </h2>
   <div class="panel">
-    <p class="text-faint">{aside}</p>
     <slot />
-    {
-      seeAll && (
-        <Button
-          href={href}
-          class="mt-4 w-full sm:hidden"
-          aria-label={`See all: ${title}`}
-        >
-          See all
-        </Button>
-      )
-    }
+    <div class="strip">
+      <p>{aside}</p>
+      {
+        seeAll && (
+          <Button
+            href={href}
+            class="my-1 w-full sm:hidden"
+            aria-label={`See all: ${title}`}
+          >
+            See all
+          </Button>
+        )
+      }
+    </div>
   </div>
 </section>

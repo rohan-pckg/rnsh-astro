@@ -4,24 +4,31 @@
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
 
-  /* The page, and the panels on it. */
-  --color-desk: light-dark(#f2f2f0, #111110);
-  --color-sheet: light-dark(#fdfdfc, #1b1b1a);
-  /* One step away from either: buttons, pressed rows, lab pieces. */
-  --color-tint: light-dark(rgb(33 32 28 / 0.05), rgb(255 255 255 / 0.06));
-  --color-tint-strong: light-dark(rgb(33 32 28 / 0.1), rgb(255 255 255 / 0.11));
-  --color-ink: light-dark(#21201c, #ededea);
-  --color-muted: light-dark(#63635e, #a5a5a0);
+  /* Panels share the page's shade; a hairline sets them apart. */
+  --color-desk: light-dark(#fafafa, #171717);
+  --color-sheet: light-dark(#fafafa, #171717);
+  --color-line: light-dark(#dedede, #2a2a2a);
+  /* Inside a panel. */
+  --color-line-soft: light-dark(#ececec, #222222);
+  /* Under the pointer, and chosen. */
+  --color-tint: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+  --color-tint-strong: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1));
+  --color-ink: light-dark(#171717, #f5f5f5);
+  --color-muted: light-dark(#525252, #b0b0b0);
   /* Dates and other asides. */
-  --color-faint: light-dark(#6b6b65, #92928c);
+  --color-faint: light-dark(#6f6f6f, #a3a3a3);
   /* Lab pieces at rest. */
-  --color-thread: light-dark(#b3b1ab, #5c5c56);
+  --color-thread: light-dark(#b4b4b4, #5c5c5c);
   --color-accent: light-dark(#1f5eff, #6d96ff);
   /* Behind white, in both themes. */
   --color-accent-fill: #1f5eff;
   --color-on-accent: #fff;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Hovers; things that slide; things that open. */
+  --fast: 80ms;
+  --moderate: 160ms;
+  --slow: 240ms;
 }
 
 @layer base {
@@ -64,17 +71,33 @@
   /* ---- Shell: panels in one column ----------------------------------------- */
   .frame {
     --pad: 14px;
-    max-width: 720px;
+    --line-width: 1px;
+    max-width: 736px;
     min-height: 100dvh;
     margin-inline: auto;
-    padding: 0 8px 8px;
+    padding: 0 16px 16px;
   }
+  /* On the page itself, flush with the edges of the panels. */
   .block-pad {
-    padding: 32px var(--pad);
+    padding-block: 32px;
   }
   .panel {
-    padding: 14px var(--pad);
+    border: var(--line-width) solid var(--color-line);
     background: var(--color-sheet);
+    box-shadow: 0 1px 1px -0.5px rgb(0 0 0 / 0.06);
+  }
+  .body {
+    padding: 14px var(--pad);
+  }
+  /* The caption along the bottom of a panel. */
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 8px var(--pad);
+    border-top: var(--line-width) solid var(--color-line-soft);
+    color: var(--color-faint);
   }
   .section + .section {
     margin-top: 20px;
@@ -96,7 +119,7 @@
     .block-pad {
       padding-block: 64px 56px;
     }
-    .panel {
+    .body {
       padding-block: 16px;
     }
     .section + .section {
@@ -125,10 +148,11 @@
     width: fit-content;
     height: 30px;
     padding-inline: 10px;
-    /* Dark panels sit closer to the tint, so the tab takes a bigger step. */
-    background: light-dark(var(--color-tint), var(--color-tint-strong));
+    border: var(--line-width) solid var(--color-line);
+    border-bottom: 0;
+    background: var(--color-tint);
     font-weight: 500;
-    transition: background-color 220ms ease;
+    transition: background-color var(--fast) ease;
   }
   .label::before {
     content: "";
@@ -137,7 +161,7 @@
     background: var(--color-accent);
   }
   a.label:hover {
-    background: light-dark(var(--color-tint-strong), rgb(255 255 255 / 0.17));
+    background: var(--color-tint-strong);
   }
 
   /* ---- Buttons ----------------------------------------------------------- */
@@ -155,9 +179,9 @@
     white-space: nowrap;
     user-select: none;
     transition:
-      background-color 220ms ease,
-      color 220ms ease,
-      transform 220ms var(--ease-out-soft);
+      background-color var(--fast) ease,
+      color var(--fast) ease,
+      transform var(--moderate) var(--ease-out-soft);
   }
   .btn:active {
     transform: scale(0.98);
@@ -174,16 +198,16 @@
     background: color-mix(in oklab, var(--color-accent-fill), black 18%);
   }
   .btn-secondary {
-    background: var(--color-tint);
+    color: var(--color-ink);
+    background: var(--color-tint-strong);
   }
   .btn-secondary:hover {
-    background: var(--color-tint-strong);
+    background: light-dark(rgb(0 0 0 / 0.11), rgb(255 255 255 / 0.16));
   }
   .btn-ghost {
     color: var(--color-faint);
   }
   .btn-ghost:hover {
-    background: var(--color-tint);
     color: var(--color-ink);
   }
   [aria-pressed="true"] > .when-off,
@@ -193,40 +217,87 @@
     display: none;
   }
 
+  /* ---- Fluid hover --------------------------------------------------------- */
+  /* Placed by lib/fluid.ts. */
+  [data-fluid] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-fluid]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--w);
+    height: var(--h);
+    background: var(--color-tint);
+    opacity: 0;
+    transform: translate(var(--x), var(--y));
+    transition:
+      opacity var(--fast) ease,
+      transform var(--moderate) var(--ease-out-soft),
+      width var(--moderate) var(--ease-out-soft),
+      height var(--moderate) var(--ease-out-soft);
+    pointer-events: none;
+  }
+  [data-fluid][data-over]::before {
+    opacity: 1;
+  }
+  [data-fluid][data-still]::before {
+    transition: opacity var(--fast) ease;
+  }
+
   .tabs {
     display: flex;
-    gap: 24px;
-    box-shadow: inset 0 -1px var(--color-tint-strong);
-    font-weight: 500;
+    gap: 2px;
   }
   .tabs[hidden] {
     display: none;
   }
+  /* The pill behind the chosen tab; lab.astro says where. */
+  .tabs::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--tab-w);
+    background: var(--color-tint-strong);
+    transform: translateX(var(--tab-x));
+  }
+  .tabs[data-ready]::after {
+    transition:
+      transform var(--moderate) var(--ease-out-soft),
+      width var(--moderate) var(--ease-out-soft);
+  }
   .tabs button {
-    position: relative;
-    padding-bottom: 12px;
+    height: 32px;
+    padding-inline: 12px;
     color: var(--color-faint);
-    transition: color 200ms ease;
+    transition:
+      color var(--fast) ease,
+      font-weight var(--fast) ease;
   }
   .tabs button:is(:hover, [aria-selected="true"]) {
     color: var(--color-ink);
   }
-  .tabs button[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--color-accent);
-    view-transition-name: tab;
+  .tabs button[aria-selected="true"] {
+    font-weight: 550;
+  }
+  /* Holds the bold width, so nothing moves when the weight changes. */
+  .tabs span::after {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    font-weight: 550;
+    visibility: hidden;
   }
 
   /* ---- Rows ----------------------------------------------------------------- */
   /* Wider than the text around them, so the words still line up. */
   .rows {
     margin: -10px;
-  }
-  * + .rows {
-    margin-top: 10px;
   }
   .rows > li {
     position: relative;
@@ -236,7 +307,6 @@
     align-items: center;
     gap: 12px;
     padding: 10px;
-    transition: background-color 220ms ease;
   }
   .row:active {
     background: var(--color-tint);
@@ -244,17 +314,12 @@
   :is(.row, .label) > .icon {
     color: var(--color-faint);
     transition:
-      color 220ms ease,
-      transform 400ms var(--ease-out-soft);
+      color var(--fast) ease,
+      transform var(--moderate) var(--ease-out-soft);
   }
   :is(.row, .label):hover > .icon {
     color: var(--color-accent);
     transform: translateX(3px);
-  }
-  @media (hover: hover) {
-    .row:hover {
-      background: var(--color-tint);
-    }
   }
   .preview {
     display: none;
@@ -267,14 +332,15 @@
       display: block;
       width: 240px;
       aspect-ratio: 16 / 10;
+      border: var(--line-width) solid var(--color-line);
       background: var(--color-sheet);
       object-fit: cover;
       object-position: top;
       opacity: 0;
       transform: translate(-8px, -50%);
       transition:
-        opacity 260ms ease,
-        transform 500ms var(--ease-out-soft);
+        opacity var(--moderate) ease,
+        transform var(--slow) var(--ease-out-soft);
       pointer-events: none;
     }
     li:hover > .preview {
@@ -302,14 +368,10 @@
 
   /* ---- Lab ----------------------------------------------------------------- */
   .stage {
-    background: var(--color-sheet);
     /* Canvases read the accent from here. */
     accent-color: var(--color-accent);
     overflow: hidden;
     user-select: none;
-  }
-  .panel .stage {
-    background: var(--color-tint);
   }
   .piece {
     display: block;
@@ -413,10 +475,7 @@
     margin-top: 0.9em;
   }
   .prose img {
-  }
-  /* Keeps white screenshots from melting into the panel. */
-  :root:not([data-theme="dark"]) .prose img {
-    filter: brightness(0.96);
+    outline: var(--line-width) solid var(--color-line);
   }
   .prose hr {
     width: 40px;
@@ -453,17 +512,17 @@
   /* The top of a page settles in, one block after another. */
   .enter > :first-child > *,
   .enter > :nth-child(n + 2):not(.section) {
-    animation: settle 800ms var(--ease-out-soft) backwards;
+    animation: settle 480ms var(--ease-out-soft) backwards;
   }
   .enter > :first-child > :nth-child(2) {
-    animation-delay: 50ms;
+    animation-delay: 30ms;
   }
   .enter > :first-child > :nth-child(3) {
-    animation-delay: 100ms;
+    animation-delay: 60ms;
   }
   .enter > :first-child > :nth-child(n + 4),
   .enter > :nth-child(n + 2):not(.section) {
-    animation-delay: 150ms;
+    animation-delay: 90ms;
   }
   .enter > :first-child > [role="tabpanel"] {
     animation-delay: 0ms;
@@ -503,14 +562,13 @@
     }
   }
 
-  ::view-transition-group(title),
-  ::view-transition-group(tab) {
-    animation-duration: 450ms;
+  ::view-transition-group(title) {
+    animation-duration: var(--slow);
     animation-timing-function: var(--ease-out-soft);
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 320ms;
+    animation-duration: var(--moderate);
     animation-timing-function: ease;
   }
 }

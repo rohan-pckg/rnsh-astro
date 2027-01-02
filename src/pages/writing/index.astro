@@ -12,5 +12,7 @@ const items = (await getWriting()).map((post) => ({
 
 <Layout title="Writing" description="Blog posts and short notes.">
   <div class="block-pad"><h1 class="title">Writing</h1></div>
-  <div class="panel"><EntryList items={items} /></div>
+  <div class="panel">
+    <div class="body"><EntryList items={items} /></div>
+  </div>
 </Layout>

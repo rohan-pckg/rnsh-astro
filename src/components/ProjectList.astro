@@ -9,23 +9,25 @@ export interface Props {
 const { projects } = Astro.props
 ---
 
-<ul class="space-y-12">
+<ul class="space-y-5">
   {
     projects.map((project, i) => (
       <li>
-        <a href={`/projects/${project.id}`} class="project">
+        <a href={`/projects/${project.id}`} class="panel project">
           {project.data.thumbnail && (
             <img
               src={sized(project.data.thumbnail, 1200)}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"
-              class="aspect-[16/10] w-full bg-sheet object-cover"
+              class="aspect-[16/10] w-full object-cover"
             />
           )}
-          <span class="mt-3 flex items-baseline justify-between gap-4">
-            <span class="entry-title font-medium">{project.data.title}</span>
-            <span class="text-faint">{project.data.kind}</span>
+          <span class="strip">
+            <span class="entry-title font-medium text-ink">
+              {project.data.title}
+            </span>
+            <span>{project.data.kind}</span>
           </span>
         </a>
       </li>
