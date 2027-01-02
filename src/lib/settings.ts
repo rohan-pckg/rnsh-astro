@@ -10,13 +10,14 @@ export interface Settings {
   /** Pixels; 0 is no border. */
   border: number
   rowLines: boolean
-  /** Percent of the usual radius. */
+  /** Pixels on a panel; smaller things get less. 0 is sharp. */
   corners: number
   smooth: boolean
   /** Percent of the text colour in tinted surfaces. */
   tint: number
   textSize: number
   gap: number
+  padding: number
   width: number
 }
 
@@ -29,11 +30,12 @@ export const defaults: Settings = {
   line: { light: "#dddcd8", dark: "#363633" },
   border: 0,
   rowLines: false,
-  corners: 100,
+  corners: 0,
   smooth: true,
   tint: 5,
   textSize: 15,
-  gap: 12,
+  gap: 28,
+  padding: 28,
   width: 720,
 }
 
@@ -48,6 +50,16 @@ function readableOn(hex: string) {
 }
 
 const both = ({ light, dark }: Shade) => `light-dark(${light}, ${dark})`
+
+/** Only what was changed, so later changes to the defaults still show. */
+export const changes = (settings: Settings) =>
+  Object.fromEntries(
+    Object.entries(settings).filter(
+      ([key, value]) =>
+        JSON.stringify(value) !==
+        JSON.stringify(defaults[key as keyof Settings])
+    )
+  )
 
 /** CSS for the settings that differ from the defaults. */
 export function toCss(settings: Settings) {
@@ -81,20 +93,33 @@ export function toCss(settings: Settings) {
       `--color-tint: color-mix(in srgb, var(--color-ink) ${settings.tint}%, transparent)`,
       `--color-tint-strong: color-mix(in srgb, var(--color-ink) ${settings.tint * 2}%, transparent)`
     )
-  if (changed("corners") || changed("smooth")) {
+  if (settings.corners) {
     const smooth = settings.smooth && CSS.supports("corner-shape", "squircle")
-    frame.push(`--smooth: ${(settings.corners / 100) * (smooth ? 1.5 : 1)}`)
-    if (!settings.smooth) rules.push(".frame * { corner-shape: round; }")
+    // The smooth curve reads tighter than a circle, so it gets a larger radius.
+    const radius = (share: number) =>
+      `${Math.round(settings.corners * share * (smooth ? 1.5 : 1))}px`
+    rules.push(
+      `.panel { border-radius: ${radius(1)}; }`,
+      `.section > .panel { border-top-left-radius: 0; }`,
+      `.label { border-radius: ${radius(0.5)} ${radius(0.5)} 0 0; }`,
+      `.frame :is(.stage, .project > img, .prose :is(img, pre, blockquote), .preview) { border-radius: ${radius(0.6)}; }`,
+      `.frame :is(.btn, .row) { border-radius: ${radius(0.4)}; }`
+    )
+    if (smooth) rules.push(".frame * { corner-shape: squircle; }")
   }
   if (changed("textSize")) frame.push(`font-size: ${settings.textSize}px`)
   if (changed("width")) frame.push(`max-width: ${settings.width}px`)
+  if (changed("padding")) {
+    frame.push(`--pad: ${settings.padding}px`)
+    rules.push(`.panel { padding-block: ${settings.padding - 4}px; }`)
+  }
   if (changed("gap"))
-    rules.push(`.panel + .panel { margin-top: ${settings.gap}px; }`)
+    rules.push(`.section + .section { margin-top: ${settings.gap}px; }`)
 
   const line = both(settings.line)
   if (settings.border)
     rules.push(
-      `.frame :is(.panel, .stage, .btn-secondary, .tabs) { box-shadow: inset 0 0 0 ${settings.border}px ${line}; }`,
+      `.frame :is(.panel, .stage, .btn-secondary) { box-shadow: inset 0 0 0 ${settings.border}px ${line}; }`,
       `.frame :is(.project > img, .prose img, .preview) { outline: ${settings.border}px solid ${line}; outline-offset: -${settings.border}px; }`
     )
   if (settings.rowLines)

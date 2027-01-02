@@ -112,7 +112,6 @@ const tabs = [
 
       const select = (id) => {
         const active = tabs.find((tab) => tab.dataset.tab === id) ?? tabs[0]
-        list.style.setProperty("--tab", tabs.indexOf(active))
         for (const tab of tabs) {
           const on = tab === active
           tab.setAttribute("aria-selected", String(on))
@@ -124,7 +123,9 @@ const tabs = [
       const selectFromUrl = () => select(location.hash.slice(1))
       const choose = (id) => {
         history.replaceState(null, "", `#${id}`)
-        select(id)
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+        if (still || !document.startViewTransition) select(id)
+        else document.startViewTransition(() => select(id))
       }
 
       list.hidden = false

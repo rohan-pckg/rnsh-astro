@@ -96,7 +96,7 @@ const paths = {
     aside="Run across the strings to play."
     href="/lab"
   >
-    <div class="stage mt-5 h-[200px]"><Strings /></div>
+    <div class="stage mt-4 h-[200px]"><Strings /></div>
   </Section>
 
   <Section
@@ -108,7 +108,13 @@ const paths = {
     <EntryList items={designs} />
   </Section>
 
-  <Section id="code" title="Code" aside="Things I've built.">
+  <Section
+    id="code"
+    title="Code"
+    aside="Things I've built."
+    href="/lab#code"
+    seeAll={false}
+  >
     <EntryList items={code} />
   </Section>
 

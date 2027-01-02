@@ -5,36 +5,37 @@ import Icon from "@/components/ui/Icon.astro"
 export interface Props {
   id: string
   title: string
-  /** Trails off in gray after the title. */
   aside: string
   /** Where the rest is, if there is more. */
   href?: string
+  /** Repeat the link as a button below, on phones. */
+  seeAll?: boolean
 }
 
-const { id, title, aside, href } = Astro.props
-const label = `See all: ${title}`
+const { id, title, aside, href, seeAll = !!href } = Astro.props
+const Label = href ? "a" : "span"
 ---
 
-<section id={id} class="panel section" aria-labelledby={`${id}-heading`}>
-  <div class="flex items-baseline justify-between gap-6">
-    <h2 id={`${id}-heading`} class="heading">
-      {title}. <span>{aside}</span>
-    </h2>
+<section id={id} class="section" aria-labelledby={`${id}-heading`}>
+  <h2 id={`${id}-heading`}>
+    <Label href={href} class="label">
+      {title}
+      {href && <Icon name="arrow" size={14} />}
+    </Label>
+  </h2>
+  <div class="panel">
+    <p class="text-faint">{aside}</p>
+    <slot />
     {
-      href && (
-        <a href={href} class="more max-sm:hidden" aria-label={label}>
-          See all <Icon name="chevron" size={12} />
-        </a>
+      seeAll && (
+        <Button
+          href={href}
+          class="mt-4 w-full sm:hidden"
+          aria-label={`See all: ${title}`}
+        >
+          See all
+        </Button>
       )
     }
   </div>
-  <slot />
-  {/* On phones there is no room for it beside the heading. */}
-  {
-    href && (
-      <Button href={href} class="mt-5 w-full sm:hidden" aria-label={label}>
-        See all
-      </Button>
-    )
-  }
 </section>
