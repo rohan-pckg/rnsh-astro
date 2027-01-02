@@ -1,5 +1,7 @@
 ---
+import type { MarkdownHeading } from "astro"
 import Layout from "@/layouts/Layout.astro"
+import TableOfContents from "@/components/TableOfContents.astro"
 import Button from "@/components/ui/Button.astro"
 import { formatDate } from "@/lib/content"
 
@@ -10,9 +12,10 @@ export interface Props {
   /** Shown as a tag, for projects. */
   kind?: string
   back: { label: string; href: string }
+  headings: MarkdownHeading[]
 }
 
-const { title, description, date, kind, back } = Astro.props
+const { title, description, date, kind, back, headings } = Astro.props
 ---
 
 <Layout
@@ -27,6 +30,7 @@ const { title, description, date, kind, back } = Astro.props
       {date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
     </p>
   </header>
+  {headings.length > 1 && <TableOfContents headings={headings} />}
   <div class="panel body">
     <article class="prose">
       <slot />

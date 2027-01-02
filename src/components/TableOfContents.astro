@@ -1,0 +1,70 @@
+---
+import type { MarkdownHeading } from "astro"
+
+/** A mark for each heading beside the article; pointing at them lists the names. */
+export interface Props {
+  headings: MarkdownHeading[]
+}
+
+const { headings } = Astro.props
+const top = Math.min(...headings.map(({ depth }) => depth))
+---
+
+<nav class="toc" aria-label="On this page">
+  <div class="toc-marks" aria-hidden="true">
+    {headings.map(({ depth }) => <span class:list={{ sub: depth > top }} />)}
+  </div>
+  <div class="toc-card">
+    <ol data-fluid>
+      {
+        headings.map(({ depth, slug, text }) => (
+          <li>
+            <a href={`#${slug}`} class:list={{ sub: depth > top }}>
+              <span data-label={text}>{text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")]
+  const marks = [...document.querySelectorAll(".toc-marks > span")]
+  const headings = links.map(
+    ({ hash }) => document.getElementById(decodeURIComponent(hash.slice(1)))!
+  )
+  /** The one just clicked. Near the end of a page it may not reach the top. */
+  let picked = -1
+
+  function update() {
+    const left =
+      document.documentElement.scrollHeight - window.innerHeight - scrollY
+    // The reading line sits near the top, and drops to the bottom of the
+    // window over the last stretch so the final headings get their turn.
+    const end = 1 - Math.min(1, Math.max(0, left) / window.innerHeight)
+    const line = window.innerHeight * (0.2 + 0.8 * end)
+    const passed = headings.filter(
+      (heading) => heading.getBoundingClientRect().top <= line
+    ).length
+    const current = picked >= 0 ? picked : Math.max(0, passed - 1)
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute("aria-current", "true")
+      else link.removeAttribute("aria-current")
+      marks[i].toggleAttribute("data-current", i === current)
+    })
+  }
+
+  links.forEach((link, i) =>
+    link.addEventListener("click", () => {
+      picked = i
+      update()
+    })
+  )
+  for (const event of ["wheel", "touchmove", "keydown", "pointerdown"])
+    window.addEventListener(event, () => (picked = -1), { passive: true })
+  window.addEventListener("scroll", update, { passive: true })
+  window.addEventListener("resize", update)
+  update()
+</script>

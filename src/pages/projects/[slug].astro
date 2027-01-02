@@ -26,7 +26,7 @@ export async function getStaticPaths() {
 }
 
 const { project, back } = Astro.props
-const { Content } = await render(project)
+const { Content, headings } = await render(project)
 const { live, repo } =
   project.collection === "code"
     ? project.data
@@ -38,6 +38,7 @@ const { live, repo } =
   description={project.data.summary}
   date={project.data.date}
   kind={project.data.kind}
+  headings={headings}
   back={back}
 >
   <Content />

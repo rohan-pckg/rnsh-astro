@@ -29,6 +29,7 @@ Set `draft: true` in a post or design file to keep it off the site.
 - `src/lib/motion.ts`: `smoothly`, for fading between two states of a page.
 - `src/components/Face.astro`: the square face on the homepage, which blinks and follows the pointer. `public/icon.svg` is the same face for the browser tab.
 - `src/components/Section.astro`: a homepage panel and its tab, which links to the full list; phones get a "See all" button below as well. `src/components/EntryList.astro`: lists of links. `src/components/ProjectList.astro`: projects with their pictures.
+- `src/components/TableOfContents.astro`: marks beside posts and projects on wide screens, opening into a list of their headings. Left out when there are fewer than two.
 - `src/components/ui/`: `Button` (primary for the one main action, secondary, ghost), `Icon` (solid) and the sound and theme switches.
 - `src/components/dev/Settings.astro`: a popup for trying out colours, borders, corners and spacing, opened with the sliders icon at the top right. Only under `pnpm dev`; the built site leaves it out. Its choices stay in the browser until they are written into `global.css`. `src/lib/settings.ts` holds its starting values, which should match that file.
 - `src/lib/sound.ts`: the lab's sounds, made in code. On unless the visitor turns them off.
