@@ -35,7 +35,7 @@ export const defaults: Settings = {
   tint: 5,
   textSize: 15,
   gap: 28,
-  padding: 28,
+  padding: 20,
   width: 720,
 }
 
@@ -124,7 +124,7 @@ export function toCss(settings: Settings) {
     )
   if (settings.rowLines)
     rules.push(
-      `.rows > li + li::before { content: ""; position: absolute; inset: 0 12px auto; height: ${settings.border || 1}px; background: ${line}; }`
+      `.rows > li + li::before { content: ""; position: absolute; inset: 0 10px auto; height: ${settings.border || 1}px; background: ${line}; }`
     )
 
   if (frame.length)
