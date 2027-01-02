@@ -1,7 +1,16 @@
 ---
 import Layout from "@/layouts/Layout.astro"
+import Face from "@/components/Face.astro"
+import Button from "@/components/ui/Button.astro"
 ---
 
 <Layout title="Page not found">
-  <div class="block-pad"><h1 class="title">Page not found</h1></div>
+  <div class="block-pad">
+    <Face lost />
+    <h1 class="title mt-8">Page not found</h1>
+    <p class="text-faint">I looked everywhere. It is not here.</p>
+    <div class="mt-8 flex gap-2">
+      <Button variant="primary" href="/">Take me home</Button>
+    </div>
+  </div>
 </Layout>

@@ -1,8 +1,27 @@
 /**
+ * Moves a list's highlight to an item. When it was hidden it appears in place
+ * rather than flying over.
+ */
+export function glide(list: HTMLElement, item: HTMLElement, hidden: boolean) {
+  const from = list.getBoundingClientRect()
+  const to = item.getBoundingClientRect()
+  list.toggleAttribute("data-still", hidden)
+  list.style.setProperty("--x", `${to.left - from.left}px`)
+  list.style.setProperty("--y", `${to.top - from.top}px`)
+  list.style.setProperty("--w", `${to.width}px`)
+  list.style.setProperty("--h", `${to.height}px`)
+  if (hidden) {
+    void list.offsetWidth
+    list.removeAttribute("data-still")
+  }
+  list.toggleAttribute("data-over", true)
+}
+
+/**
  * One highlight per list that glides to the item under the pointer, instead
  * of each item lighting up by itself. Drawn by `[data-fluid]::before`.
  */
-for (const list of document.querySelectorAll<HTMLElement>("[data-fluid]")) {
+for (const list of document.querySelectorAll<HTMLElement>('[data-fluid=""]')) {
   const items = [...list.querySelectorAll<HTMLElement>("a, button")]
   let current: HTMLElement | undefined
 
@@ -23,19 +42,7 @@ for (const list of document.querySelectorAll<HTMLElement>("[data-fluid]")) {
         : best
     )
     if (nearest === current) return
-    const from = list.getBoundingClientRect()
-    const to = nearest.getBoundingClientRect()
-    // Coming in from outside, it appears in place rather than flying over.
-    list.toggleAttribute("data-still", !current)
-    list.style.setProperty("--x", `${to.left - from.left}px`)
-    list.style.setProperty("--y", `${to.top - from.top}px`)
-    list.style.setProperty("--w", `${to.width}px`)
-    list.style.setProperty("--h", `${to.height}px`)
-    if (!current) {
-      void list.offsetWidth
-      list.removeAttribute("data-still")
-    }
-    list.toggleAttribute("data-over", true)
+    glide(list, nearest, !current)
     current = nearest
   })
   list.addEventListener("pointerleave", () => {

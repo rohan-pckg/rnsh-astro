@@ -18,7 +18,10 @@ export const getCode = async () =>
 
 /** Asks Cloudinary for a compressed copy at the given width. */
 export const sized = (url: string, width: number) =>
-  url.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${width}/`)
+  url.replace(
+    "/image/upload/",
+    `/image/upload/f_auto,q_auto,c_limit,w_${width}/`
+  )
 
 /** For lists, where the day is noise: "Nov 2026". */
 export const formatMonth = (date: Date) =>

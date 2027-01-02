@@ -96,7 +96,7 @@ const paths = {
     aside="Run across the strings to play."
     href="/lab"
   >
-    <div class="stage h-[200px]"><Strings /></div>
+    <div class="stage h-[200px]"><Strings idle /></div>
   </Section>
 
   <Section
@@ -135,6 +135,7 @@ const paths = {
 <script>
   const button = document.querySelector<HTMLButtonElement>("#copy-email")!
   const label = button.textContent
+  const face = document.querySelector(".face")!
   let timer: number | undefined
 
   button.addEventListener("click", async () => {
@@ -144,12 +145,16 @@ const paths = {
     try {
       await navigator.clipboard.writeText(email)
       button.textContent = "Copied"
+      face.toggleAttribute("data-happy", true)
     } catch {
       // Copying is blocked: show the address so it can be copied by hand.
       button.textContent = email
       return
     }
     clearTimeout(timer)
-    timer = window.setTimeout(() => (button.textContent = label), 1600)
+    timer = window.setTimeout(() => {
+      button.textContent = label
+      face.removeAttribute("data-happy")
+    }, 1600)
   })
 </script>

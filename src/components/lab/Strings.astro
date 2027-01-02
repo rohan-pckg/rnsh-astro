@@ -1,9 +1,15 @@
 ---
 /** Twelve strings. Run the pointer across them, or press A to L, and
  * they ring. */
+export interface Props {
+  /** Plays a phrase to itself now and then, in silence, until touched. */
+  idle?: boolean
+}
+
+const { idle } = Astro.props
 ---
 
-<svg class="strings" aria-hidden="true"></svg>
+<svg class="strings" data-idle={idle} aria-hidden="true"></svg>
 
 <script>
   import { pluck, scale } from "@/lib/sound"
@@ -50,19 +56,41 @@
     draw(performance.now())
   }).observe(svg)
 
-  function play(i: number, force: number, at: number, side = 1) {
+  function swing(i: number, force: number, at: number, side = 1) {
     const string = strings[i]
     string.bend = side * 12 * force
     string.at = at
     string.since = performance.now()
-    pluck(string.note, 0.35 * force)
     if (!request) request = requestAnimationFrame(draw)
   }
 
+  function play(i: number, force: number, at: number, side?: number) {
+    touched = true
+    swing(i, force, at, side)
+    pluck(strings[i].note, 0.35 * force)
+  }
+
+  let touched = false
   let visible = false
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
   }).observe(svg)
+  if ("idle" in svg.dataset && !still) {
+    const phrase = [2, 4, 7, 9, 7, 4, 5, 2]
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+    void (async () => {
+      await wait(1600)
+      while (!touched) {
+        for (const i of phrase) {
+          if (touched) return
+          if (visible && !document.hidden) swing(i, 0.45, height * 0.6)
+          await wait(260)
+        }
+        await wait(6000)
+      }
+    })()
+  }
+
   // By position, so the same row of keys works on any keyboard layout.
   const keys = [..."ASDFGHJKL"].map((key) => `Key${key}`)
   keys.push("Semicolon", "Quote")

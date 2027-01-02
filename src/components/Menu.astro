@@ -1,0 +1,209 @@
+---
+import { contacts, site } from "@/data/site"
+import { formatMonth, getCode, getDesigns, getWriting } from "@/lib/content"
+
+/** Ctrl K, or the search icon: everything on the site in one list. */
+interface Item {
+  title: string
+  meta?: string
+  href?: string
+  /** What it does, for the ones that go nowhere. */
+  action?: "email" | "theme" | "sound"
+}
+
+const groups: { title: string; items: Item[] }[] = [
+  {
+    title: "Pages",
+    items: [
+      { title: "Home", href: "/" },
+      { title: "Lab", href: "/lab" },
+      { title: "Writing", href: "/writing" },
+    ],
+  },
+  {
+    title: "Projects",
+    items: [...(await getDesigns()), ...(await getCode())].map(
+      ({ id, data }) => ({
+        title: data.title,
+        meta: data.kind,
+        href: `/projects/${id}`,
+      })
+    ),
+  },
+  {
+    title: "Writing",
+    items: (await getWriting()).map(({ id, data }) => ({
+      title: data.title,
+      meta: formatMonth(data.date),
+      href: `/writing/${id}`,
+    })),
+  },
+  {
+    title: "Actions",
+    items: [
+      { title: "Copy email", meta: contacts[0].value, action: "email" },
+      { title: "Switch between light and dark", action: "theme" },
+      { title: "Turn sound on or off", action: "sound" },
+    ],
+  },
+  {
+    title: "Elsewhere",
+    items: [
+      ...contacts
+        .filter(({ label }) => label !== "Email")
+        .map(({ label, value, href }) => ({ title: label, meta: value, href })),
+      { title: "Resume", meta: "Google Drive", href: site.resume },
+    ],
+  },
+]
+let n = 0
+---
+
+<dialog id="menu" class="menu" aria-label="Go to">
+  <input
+    type="text"
+    role="combobox"
+    aria-expanded="true"
+    aria-controls="menu-list"
+    aria-autocomplete="list"
+    aria-label="Search pages, posts and projects"
+    placeholder="Go to…"
+    autocomplete="off"
+    spellcheck="false"
+  />
+  <div class="menu-scroll">
+    <div id="menu-list" role="listbox" aria-label="Results" data-fluid="manual">
+      {
+        groups.map(({ title, items }) => (
+          <div role="group" aria-label={title} class="menu-group">
+            <p aria-hidden="true">{title}</p>
+            {items.map(({ title, meta, href, action }) => {
+              const Item = href ? "a" : "button"
+              return (
+                <Item
+                  id={`menu-${n++}`}
+                  role="option"
+                  tabindex="-1"
+                  aria-selected="false"
+                  href={href}
+                  data-action={action}
+                  data-value={meta}
+                >
+                  <span>{title}</span>
+                  {meta && <span class="menu-meta">{meta}</span>}
+                </Item>
+              )
+            })}
+          </div>
+        ))
+      }
+    </div>
+    <p class="menu-empty" role="status"></p>
+  </div>
+</dialog>
+
+<script>
+  import { glide } from "@/lib/fluid"
+
+  const menu = document.querySelector<HTMLDialogElement>("#menu")!
+  const input = menu.querySelector("input")!
+  const list = menu.querySelector<HTMLElement>("#menu-list")!
+  const empty = menu.querySelector<HTMLElement>(".menu-empty")!
+  const groups = [...list.querySelectorAll<HTMLElement>(".menu-group")]
+  const options = [...list.querySelectorAll<HTMLElement>("[role=option]")]
+  let shown = options
+  let active: HTMLElement | undefined
+
+  function choose(option: HTMLElement | undefined) {
+    active?.setAttribute("aria-selected", "false")
+    if (option) {
+      glide(list, option, !active)
+      option.setAttribute("aria-selected", "true")
+      input.setAttribute("aria-activedescendant", option.id)
+    } else {
+      list.removeAttribute("data-over")
+      input.removeAttribute("aria-activedescendant")
+    }
+    active = option
+  }
+
+  function filter() {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean)
+    shown = options.filter((option) => {
+      const text =
+        `${option.parentElement!.ariaLabel} ${option.textContent}`.toLowerCase()
+      const match = words.every((word) => text.includes(word))
+      option.hidden = !match
+      return match
+    })
+    for (const group of groups)
+      group.hidden = !group.querySelector("[role=option]:not([hidden])")
+    empty.textContent = shown.length ? "" : "Nothing by that name."
+    // The list has just moved, so the highlight starts afresh.
+    choose(undefined)
+    choose(shown[0])
+    list.parentElement!.scrollTop = 0
+  }
+
+  function open() {
+    if (document.querySelector("dialog[open]")) return
+    input.value = ""
+    menu.showModal()
+    filter()
+  }
+
+  const actions: Record<string, (option: HTMLElement) => void> = {
+    email: ({ dataset }) =>
+      void navigator.clipboard?.writeText(dataset.value!).catch(() => {
+        location.href = `mailto:${dataset.value}`
+      }),
+    theme: () => document.getElementById("theme-toggle")!.click(),
+    sound: () => document.getElementById("sound-toggle")!.click(),
+  }
+  for (const option of options) {
+    option.addEventListener("click", () => {
+      menu.close()
+      const { action } = option.dataset
+      if (action) actions[action](option)
+    })
+    option.addEventListener("pointermove", () => {
+      if (active !== option) choose(option)
+    })
+  }
+
+  input.addEventListener("input", filter)
+  menu.addEventListener("keydown", (event) => {
+    // Typing here should not play the strings behind it.
+    event.stopPropagation()
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+    if (step && shown.length) {
+      event.preventDefault()
+      const next = shown.indexOf(active!) + step
+      choose(shown.at(next % shown.length))
+      active!.scrollIntoView({ block: "nearest" })
+    } else if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault()
+      active?.click()
+    } else if (isShortcut(event)) {
+      event.preventDefault()
+      menu.close()
+    }
+  })
+  menu.addEventListener("click", ({ target }) => {
+    if (target === menu) menu.close()
+  })
+
+  const isShortcut = (event: KeyboardEvent) =>
+    event.code === "KeyK" &&
+    (event.ctrlKey || event.metaKey) &&
+    !event.shiftKey &&
+    !event.altKey
+  window.addEventListener("keydown", (event) => {
+    if (!isShortcut(event)) return
+    event.preventDefault()
+    open()
+  })
+  document.getElementById("menu-open")!.addEventListener("click", open)
+  // Coming back to this page with the back button.
+  window.addEventListener("pagehide", () => menu.close())
+</script>

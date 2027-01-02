@@ -46,4 +46,9 @@ const { title, description, date, kind, back, headings } = Astro.props
   <p class="block-pad">
     <Button href={back.href}>{back.label}</Button>
   </p>
+  <dialog class="zoom" aria-label="Enlarged picture"><img alt="" /></dialog>
 </Layout>
+
+<script>
+  import "@/lib/zoom"
+</script>

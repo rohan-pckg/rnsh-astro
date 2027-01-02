@@ -104,7 +104,7 @@ export function toCss(settings: Settings) {
       `.panel:not(:has(.rows)) { overflow: hidden; }`,
       `.face-eye { rx: ${Math.min(2, settings.corners * 0.1)}px; }`,
       `.label { border-radius: ${radius(0.5)} ${radius(0.5)} 0 0; }`,
-      `.frame :is(.prose :is(img, pre, blockquote), .preview, .toc-card) { border-radius: ${radius(0.6)}; }`,
+      `.frame :is(.prose :is(img, pre, blockquote), .preview, .toc-card, .menu, .zoom > img) { border-radius: ${radius(0.6)}; }`,
       `.frame :is(.btn, .row, .face), .frame .tabs::after, .frame [data-fluid]::before { border-radius: ${radius(0.4)}; }`
     )
     if (smooth)

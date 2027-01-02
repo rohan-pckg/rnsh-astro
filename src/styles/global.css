@@ -481,6 +481,119 @@
     display: block;
   }
 
+  /* Eyes as little arches. Both shapes have six corners, so one bends
+     into the other. */
+  .face-eye {
+    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+    transition: clip-path var(--moderate) var(--ease-out-soft);
+  }
+  .face[data-happy] .face-eye {
+    clip-path: polygon(0 60%, 50% 5%, 100% 60%, 100% 100%, 50% 45%, 0 100%);
+  }
+
+  /* ---- Enlarged pictures ---------------------------------------------------- */
+  .zoomable {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+  }
+  .zoom {
+    place-items: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    background: rgb(from var(--color-desk) r g b / 0.94);
+    cursor: zoom-out;
+  }
+  .zoom[open] {
+    display: grid;
+  }
+  .zoom::backdrop {
+    background: none;
+  }
+  .zoom > img {
+    width: min(100vw - 64px, (100dvh - 64px) * var(--ratio));
+    max-width: none;
+    height: auto;
+    outline: var(--line-width) solid var(--color-line);
+  }
+
+  /* ---- Menu ------------------------------------------------------------------ */
+  :root:has(dialog[open]) {
+    overflow: hidden;
+  }
+  .menu {
+    width: min(480px, 100vw - 32px);
+    margin: 14dvh auto auto;
+    border: var(--line-width) solid var(--color-line);
+    background: light-dark(
+      color-mix(in oklab, var(--color-sheet), white 80%),
+      color-mix(in oklab, var(--color-sheet), white 6%)
+    );
+    color: var(--color-ink);
+    box-shadow: 0 16px 48px -12px rgb(0 0 0 / 0.25);
+    transition:
+      opacity var(--moderate) ease,
+      transform var(--slow) var(--ease-out-soft);
+  }
+  .menu::backdrop {
+    background: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
+    transition: opacity var(--moderate) ease;
+  }
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    .menu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  .menu > input {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    border-bottom: var(--line-width) solid var(--color-line);
+    outline: none;
+  }
+  .menu > input::placeholder {
+    color: var(--color-faint);
+  }
+  /* Smaller than this, iPhones zoom the page in to type. */
+  @media (pointer: coarse) {
+    .menu > input {
+      font-size: 16px;
+    }
+  }
+  .menu-scroll {
+    max-height: min(400px, 56dvh);
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .menu-group > p {
+    padding: 8px 10px 4px;
+    color: var(--color-faint);
+  }
+  .menu [role="option"]:not([hidden]) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 5px 10px;
+    scroll-margin-block: 40px 6px;
+  }
+  .menu-meta {
+    flex: none;
+    color: var(--color-faint);
+  }
+  .menu-empty:not(:empty) {
+    padding: 8px 10px;
+    color: var(--color-faint);
+  }
+
   /* ---- Lab ----------------------------------------------------------------- */
   .stage {
     /* Canvases read the accent from here. */
@@ -590,6 +703,7 @@
     margin-top: 0.9em;
   }
   .prose img {
+    background: var(--color-tint);
     outline: var(--line-width) solid var(--color-line);
   }
   .prose hr {
@@ -654,6 +768,35 @@
   .face-eye {
     animation: blink 5.6s ease-in-out infinite;
   }
+  .face[data-happy] .face-eye {
+    animation: none;
+  }
+  .face[data-happy] {
+    animation: hop 420ms var(--ease-out-soft);
+  }
+  @keyframes hop {
+    35% {
+      transform: translateY(-6px);
+    }
+  }
+  .face[data-lost] {
+    animation: tilt 5.4s ease-in-out infinite;
+  }
+  @keyframes tilt {
+    0%,
+    30%,
+    100% {
+      transform: none;
+    }
+    40%,
+    60% {
+      transform: rotate(-8deg);
+    }
+    70%,
+    90% {
+      transform: rotate(8deg);
+    }
+  }
   @keyframes blink {
     0%,
     38%,
@@ -680,7 +823,8 @@
     }
   }
 
-  ::view-transition-group(title) {
+  ::view-transition-group(title),
+  ::view-transition-group(zoom) {
     animation-duration: var(--slow);
     animation-timing-function: var(--ease-out-soft);
   }

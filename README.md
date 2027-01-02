@@ -34,4 +34,7 @@ Set `draft: true` in a post or design file to keep it off the site.
 - `src/components/dev/Settings.astro`: a popup for trying out colours, borders, corners and spacing, opened with the sliders icon at the top right. Only under `pnpm dev`; the built site leaves it out. Its choices stay in the browser until they are written into `global.css`. `src/lib/settings.ts` holds its starting values, which should match that file.
 - `src/lib/sound.ts`: the lab's sounds, made in code. On unless the visitor turns them off.
 - `src/lib/stage.ts`: the shared canvas loop and pointer tracking for lab pieces.
-- `public/share.png`: the picture shown when a link to the site is shared.
+- `src/lib/share.ts`: draws the picture shown when a link is shared, one per page, at build time.
+- `src/components/Menu.astro`: the Ctrl+K menu. New posts and projects join it by themselves.
+- `src/lib/zoom.ts`: pictures in an article open large when clicked.
+- `src/lib/rehype-images.mjs`: gives pictures in posts their size and smaller copies. Sizes are kept in `src/data/image-sizes.json`, which fills itself in when a new picture is added; commit it with the post.

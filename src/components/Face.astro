@@ -1,8 +1,14 @@
 ---
 /** A square face. It blinks, follows the pointer and, left alone, looks around. */
+export interface Props {
+  /** Ignores the pointer and searches instead, head tilting. */
+  lost?: boolean
+}
+
+const { lost } = Astro.props
 ---
 
-<svg class="face" viewBox="0 0 40 40" aria-hidden="true">
+<svg class="face" viewBox="0 0 40 40" data-lost={lost} aria-hidden="true">
   <rect width="40" height="40" fill="var(--color-accent-fill)"></rect>
   <g class="face-look" fill="var(--color-on-accent)">
     <rect class="face-eye" x="9" y="16" width="8" height="8"></rect>
@@ -13,6 +19,7 @@
 <script>
   const face = document.querySelector<SVGSVGElement>(".face")!
   const eyes = face.querySelector<SVGGElement>(".face-look")!
+  const lost = "lost" in face.dataset
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches
 
   /** Each way from -1 to 1. */
@@ -25,6 +32,7 @@
     window.addEventListener(
       "pointermove",
       ({ clientX, clientY, timeStamp }) => {
+        if (lost) return
         seen = timeStamp
         const box = face.getBoundingClientRect()
         const x = clientX - box.left - box.width / 2
@@ -46,10 +54,13 @@
       [-0.5, -0.6],
     ]
     let turn = 0
-    setInterval(() => {
-      if (performance.now() - seen < 4000) return
-      const [x, y] = glances[++turn % glances.length]
-      look(x, y)
-    }, 2600)
+    setInterval(
+      () => {
+        if (performance.now() - seen < 4000) return
+        const [x, y] = glances[++turn % glances.length]
+        look(x, y)
+      },
+      lost ? 900 : 2600
+    )
   }
 </script>
