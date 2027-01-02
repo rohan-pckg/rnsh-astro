@@ -102,14 +102,18 @@ export function toCss(settings: Settings) {
       `.panel { border-radius: ${radius(1)}; }`,
       `.section > .panel { border-top-left-radius: 0; }`,
       `.panel:not(:has(.rows)) { overflow: hidden; }`,
+      `.face-eye { rx: ${Math.min(2, settings.corners * 0.1)}px; }`,
       `.label { border-radius: ${radius(0.5)} ${radius(0.5)} 0 0; }`,
-      `.frame :is(.prose :is(img, pre, blockquote), .preview) { border-radius: ${radius(0.6)}; }`,
-      `.frame :is(.btn, .row), .frame .tabs::after, .frame [data-fluid]::before { border-radius: ${radius(0.4)}; }`
+      `.frame :is(.prose :is(img, pre, blockquote), .preview, .toc-card) { border-radius: ${radius(0.6)}; }`,
+      `.frame :is(.btn, .row, .face), .frame .tabs::after, .frame [data-fluid]::before { border-radius: ${radius(0.4)}; }`
     )
-    if (smooth) rules.push(".frame * { corner-shape: squircle; }")
+    if (smooth)
+      rules.push(
+        ".frame *, .frame *::before, .frame *::after { corner-shape: squircle; }"
+      )
   }
   if (changed("textSize")) frame.push(`font-size: ${settings.textSize}px`)
-  if (changed("width")) frame.push(`max-width: ${settings.width}px`)
+  if (changed("width")) frame.push(`--width: ${settings.width}px`)
   if (changed("padding")) {
     frame.push(`--pad: ${settings.padding}px`)
     rules.push(`.body { padding-block: ${settings.padding - 4}px; }`)

@@ -72,7 +72,8 @@
   .frame {
     --pad: 14px;
     --line-width: 1px;
-    max-width: 736px;
+    --width: 736px;
+    max-width: var(--width);
     min-height: 100dvh;
     margin-inline: auto;
     padding: 0 16px 16px;
@@ -302,8 +303,8 @@
     .toc {
       position: fixed;
       top: 50%;
-      /* Just outside the column. */
-      right: calc(50% + 352px + 12px);
+      /* Just outside the column, and never off the screen. */
+      right: min(50% + var(--width) / 2 - 4px, 100% - 44px);
       z-index: 10;
       display: block;
       translate: 0 -50%;
@@ -337,7 +338,7 @@
   }
   .toc-marks > [data-current]::after {
     width: 20px;
-    background: var(--color-ink);
+    background: var(--color-accent);
   }
   /* Opens over the article, or beside it where there is room. */
   .toc-card {
@@ -349,7 +350,11 @@
     max-height: calc(100dvh - 32px);
     padding: 5px;
     border: var(--line-width) solid var(--color-line);
-    background: light-dark(#fff, #252525);
+    /* A step above the panels. */
+    background: light-dark(
+      color-mix(in oklab, var(--color-sheet), white 80%),
+      color-mix(in oklab, var(--color-sheet), white 6%)
+    );
     box-shadow: 0 6px 20px -6px rgb(0 0 0 / 0.16);
     overflow-y: auto;
     scrollbar-width: none;
@@ -365,6 +370,7 @@
     .toc-card {
       right: 0;
       left: auto;
+      max-width: min(320px, 50vw - var(--width) / 2);
       transform: translateX(6px);
     }
   }
